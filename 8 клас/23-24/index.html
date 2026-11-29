@@ -112,11 +112,39 @@ h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 9px;letter-spaci
 .edit-cursor-note.active{color:#ffdf96}
 @media(max-width:640px){.editor-area{padding:9px}.code-editor{font-size:13px;min-height:160px}.editor-buttons{gap:5px}.editor-buttons button{flex:1;min-width:105px;padding:8px 7px}.editor-tip{font-size:11px}}
 
+
+/* Демонстраційний режим учителя: не зберігає й не надсилає результати */
+.teacher-open{border:1px solid #ba9560;background:#42362c;color:#ffe0a0;border-radius:9px;min-height:38px;padding:8px 12px;font-size:12px;font-weight:900;white-space:nowrap}
+.teacher-active .student .fields{display:none}
+.teacher-active .student{border-color:#d4a85e;background:#302d31f5}
+.teacher-active .student-head strong{color:#ffdea2}
+.teacher-panel{background:linear-gradient(125deg,#493a2d,#223a4a);border:1px solid #c29b64;border-radius:13px;padding:13px;margin:12px 0;color:#fff3df}
+.teacher-panel h2{font-size:17px;color:#ffe0a8;margin:0 0 5px}
+.teacher-panel p{font-size:12px;color:#f0decc;line-height:1.5;margin:0 0 9px}
+.teacher-levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:10px 0}
+.teacher-jump{border:1px solid #8fa9b4;background:#294558;color:#e6f4fd;border-radius:10px;min-height:45px;font-size:12px;font-weight:900;padding:8px 3px}
+.teacher-jump.active{background:#ffcd87;color:#28262b;border-color:#ffe1ae}
+.teacher-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.teacher-tools button{border:1px solid #ae996f;border-radius:9px;padding:9px 12px;min-height:43px;background:#314a58;color:#fff;font-size:12px;font-weight:850}
+.teacher-tools button.primary{background:#ffd18e;color:#25272c;border-color:#ffe0ad}
+.teacher-gate{position:fixed;inset:0;z-index:200;background:#050d18db;display:flex;align-items:center;justify-content:center;padding:18px}
+.teacher-gate .gate-card{width:min(410px,100%);border:1px solid #d2a569;border-radius:18px;padding:24px;background:#1d3046;box-shadow:0 25px 70px #000a}
+.gate-card h2{margin:0 0 8px;color:#ffdc9e;font-size:22px}
+.gate-card p{color:#d5e3f1;font-size:13px;margin:0 0 14px}
+.gate-card label{display:block;font-size:12px;font-weight:850;margin-bottom:6px}
+.gate-card input{width:100%;height:45px;border:1px solid #90a5b6;border-radius:9px;background:#0d1c30;color:white;padding:9px 11px;font-size:16px}
+.gate-actions{display:flex;gap:8px;margin-top:15px}
+.gate-actions button{flex:1;min-height:43px;border-radius:9px;border:1px solid #9baabc;background:#2b435f;color:white;font-size:13px;font-weight:850}
+.gate-actions button.primary{background:#ffcf89;border-color:#ffcf89;color:#202637}
+.teacher-error{font-size:12px;color:#ffd0c6;margin-top:9px;min-height:17px}
+.teacher-note{color:#f6d9a5!important;font-size:11px!important;margin-top:9px!important}
+@media(max-width:640px){.teacher-levels{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.teacher-jump{font-size:11px}.teacher-panel{padding:10px}.teacher-tools button{flex:1;min-width:115px}.teacher-open{flex:1}}
+
 </style>
 </head>
 <body>
 <main class="wrap">
-<header class="top"><div class="brand"><div class="brand-icon">🧩</div><div><small>8 КЛАС · УРОКИ 23–24</small><strong>Операція «Розгалуження»</strong></div></div><div class="top-actions"><a class="top-link gold" href="./progress/">🏅 Картка гравця</a><button class="reset-btn" type="button" id="reset">↻ Скинути</button></div></header>
+<header class="top"><div class="brand"><div class="brand-icon">🧩</div><div><small>8 КЛАС · УРОКИ 23–24</small><strong>Операція «Розгалуження»</strong></div></div><div class="top-actions"><a class="top-link gold" href="./progress/">🏅 Картка гравця</a><button class="teacher-open" type="button" id="teacherOpen">👩‍🏫 Режим учителя</button><button class="reset-btn" type="button" id="reset">↻ Скинути</button></div></header>
 <section class="student">
  <div class="student-head"><strong>💻 Python · 10 рівнів складності</strong><small>Максимум 12 балів</small></div>
  <div class="fields">
@@ -129,6 +157,18 @@ h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 9px;letter-spaci
  <div class="bar"><span id="progressFill"></span></div>
  <div class="sync" id="syncState">Прогрес зберігається в телефоні</div>
  <div class="offline" id="offlineState" role="status" aria-live="polite">⏳ Підготовка офлайн-режиму…</div>
+</section>
+
+<section id="teacherPanel" class="teacher-panel hidden" aria-label="Панель учителя">
+ <h2>👩‍🏫 Демонстраційний режим учителя</h2>
+ <p>Вибери будь-який із 10 рівнів, продемонструй правильну програму та запусти всі тести. <strong>Прогрес учня не змінюється, оцінки до Google-журналу не надсилаються.</strong></p>
+ <div id="teacherLevels" class="teacher-levels" aria-label="Вибір рівня для демонстрації"></div>
+ <div class="teacher-tools">
+  <button type="button" class="primary" id="teacherSolution">💡 Показати правильний код</button>
+  <button type="button" id="teacherRun">▶ Запустити тести</button>
+  <button type="button" id="teacherExit">✕ Вийти з режиму</button>
+ </div>
+ <p class="teacher-note">Це локальний режим для демонстрацій на уроці. Код доступу зберігається у відкритому коді сторінки, тому не є захищеною авторизацією.</p>
 </section>
 <div class="level-pips" id="pips"></div>
 <section class="card" id="game">
@@ -166,6 +206,16 @@ h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 9px;letter-spaci
  <div class="toolbar" style="justify-content:center"><a class="btn primary" href="./progress/">🏅 Мої нагороди та журнал місій</a><button class="btn" id="copy">📋 Скопіювати результат</button></div>
  <p>Ти перевірив(-ла) розгалуження, поєднав(-ла) логічні вирази й зібрав(-ла) власну мініпрограму.</p>
 </section>
+<div id="teacherGate" class="teacher-gate hidden" role="dialog" aria-modal="true" aria-labelledby="teacherGateTitle">
+ <div class="gate-card">
+  <h2 id="teacherGateTitle">🔐 Режим учителя</h2>
+  <p>Уведи код, щоб відкрити демонстрацію всіх рівнів і готових рішень.</p>
+  <label for="teacherCode">Код доступу</label>
+  <input type="password" id="teacherCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Код учителя">
+  <div class="teacher-error" id="teacherError" role="status"></div>
+  <div class="gate-actions"><button id="teacherCancel" type="button">Скасувати</button><button id="teacherUnlock" type="button" class="primary">Відкрити</button></div>
+ </div>
+</div>
 <footer class="footer">ГР2 · Проєкти з розгалуженнями та логічними виразами · навчальний конструктор підмножини Python. Без інтернету прогрес залишається в браузері; після повернення зв’язку результати надсилаються в журнал.</footer>
 </main>
 <script>
@@ -174,6 +224,21 @@ h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 9px;letter-spaci
 const KEY='logic-branching-grade8-v1',OUTBOX='logic-branching-grade8-v1-outbox',TIME='logic-branching-grade8-time-v1';
 const ENDPOINT='https://script.google.com/macros/s/AKfycbzvbbCnwgogkdFa8CRKy6lpWtMJU9--KOcLwV3F6MtBQfRRDjtdrpQFXfjeluU2JijC9Q/exec';
 const DATES={'8-А':'2026-11-27','8-Б':'2026-11-30'};
+
+const TEACHER_ACCESS='злий мангуст';
+const TEACHER_SOLUTIONS=[
+ 'if speed <= 40:\n    print("Норма")\nelse:\n    print("Гальмуй")',
+ 'if not blocked:\n    print("Старт")\nelse:\n    print("Стоп")',
+ 'if age >= 14 and consent:\n    print("Вхід")\nelse:\n    print("Відмова")',
+ 'if wifi or mobile:\n    print("Надіслано")\nelse:\n    print("Немає мережі")',
+ 'if ticket and not banned:\n    print("Квест відкрито")\nelse:\n    print("Немає доступу")',
+ 'if (vip or passcode) and not blocked:\n    print("Вхід")\nelse:\n    print("Заборонено")',
+ 'if humidity >= 70 and sensor:\n    print("Увімкнено")\nelse:\n    print("Вимкнено")',
+ 'if age >= 14 and (consent or mentor):\n    print("Допущено")\nelse:\n    print("Не допущено")',
+ 'if rain and not umbrella:\n    print("Залишайся")\nelif cold or wind:\n    print("Куртка")\nelse:\n    print("Виходь")',
+ 'if (energy >= 40 and key) or override:\n    print("Запуск")\nelif energy >= 20 and not blocked:\n    print("Зарядити")\nelse:\n    print("Відмова")'
+];
+
 const levels=[
 {type:'choice',title:'Межа безпеки',tag:'РІВЕНЬ 1 · ПОРІВНЯННЯ',points:1,desc:'Робот рухається безпечно, якщо його швидкість НЕ перевищує 40. Обери перевірку для speed.',theory:'<code>&lt;=</code> означає «менше або дорівнює». Перевір граничне значення <code>40</code>.',steps:['Прочитай правило безпеки: 40 включно — дозволено.','Обери один вираз після if.','Натисни «Перевірити програму» та переглянь результати для 39, 40 і 41.','Переходь далі тільки після успішних тестів.'],prefix:'if ',options:['speed < 40','speed <= 40','speed >= 40','speed == 40'],yes:'Норма',no:'Гальмуй',tests:[{vars:{speed:39},out:'Норма'},{vars:{speed:40},out:'Норма'},{vars:{speed:41},out:'Гальмуй'}],hint:'Слово «не перевищує» включає рівно 40.'},
 {type:'choice',title:'Невидимий блокувальник',tag:'РІВЕНЬ 2 · NOT',points:1,desc:'Дрон може стартувати, лише якщо датчик НЕ повідомляє про блокування blocked.',theory:'<code>not</code> змінює True на False, а False на True.',steps:['З’ясуй, яке значення blocked означає блокування.','Обери логічний вираз для відсутності блокування.','Перевір обидва випадки blocked = True і False.','Якщо програма працює, переходь далі.'],prefix:'if ',options:['blocked','not blocked','blocked == True','not False'],yes:'Старт',no:'Стоп',tests:[{vars:{blocked:true},out:'Стоп'},{vars:{blocked:false},out:'Старт'}],hint:'Потрібно заперечити саме змінну blocked.'},
@@ -197,7 +262,8 @@ state.step=Math.min(10,Math.max(0,Math.trunc(Number(state.step)||0)));
 state.parts=state.parts&&typeof state.parts==='object'?state.parts:{};
 if(!['8-А','8-Б'].includes(state.klass))state.klass='8-А';
 if(!['1','2'].includes(String(state.group)))state.group='';
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+let teacherMode=false,studentSnapshot=null,studentPassedSnapshot=false;
+const store=()=>{if(teacherMode)return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 let outbox=read(OUTBOX,[]);if(!Array.isArray(outbox))outbox=[];
 const storeQueue=()=>{try{localStorage.setItem(OUTBOX,JSON.stringify(outbox))}catch{}};
 let passed=false,sending=false,remoteText='';
@@ -238,6 +304,7 @@ function renderProgram(l,b){
  '<div class="subtitle">5. Дія для else:</div><div class="chips">'+l.actions.map(x=>chip('print("'+x+'")','action-else',x,b.actions.else===x?'picked':'')).join('')+'</div>';
 }
 function updateSync(){
+ if(teacherMode){$('syncState').textContent='👩‍🏫 Демонстрація: прогрес не записується та не надсилається в журнал.';$('syncState').classList.remove('warn');return;}
  $('syncState').textContent=!navigator.onLine?'📴 Без інтернету · прогрес у телефоні · записів у черзі: '+outbox.length:
  sending?'Надсилаємо результати…':outbox.length?'Ненадісланих записів: '+outbox.length:remoteText||'Прогрес зберігається на телефоні; результати надсилаються після завдання.';
  $('syncState').classList.toggle('warn',!navigator.onLine||outbox.length>0);
@@ -246,8 +313,9 @@ function paint(){
  const done=state.step===10;
  $('surname').value=state.surname;$('firstname').value=state.firstname;$('klass').value=state.klass;$('group').value=state.group;
  const points=levels.slice(0,state.step).reduce((a,x)=>a+x.points,0);
- $('score').textContent=points+'/12';
- $('progressLabel').textContent=done?'Усі 10 рівнів завершено':'Рівень '+(state.step+1)+' з 10';
+ $('score').textContent=teacherMode?'ДЕМО':points+'/12';
+ $('progressLabel').textContent=teacherMode?'👩‍🏫 Перегляд рівня '+(state.step+1)+' із 10':done?'Усі 10 рівнів завершено':'Рівень '+(state.step+1)+' з 10';
+ if(teacherMode){$('teacherLevels').innerHTML=levels.map((l,i)=>'<button type="button" class="teacher-jump '+(i===state.step?'active':'')+'" data-level="'+i+'" aria-pressed="'+(i===state.step)+'">'+(i+1)+'. '+escapeHTML(l.title)+'</button>').join('');}
  $('progressFill').style.width=(state.step*10)+'%';
  $('pips').innerHTML=levels.map((x,i)=>'<div class="pip '+(i<state.step?'done':i===state.step?'current':'')+'">'+(i<state.step?'✓':i+1)+'</div>').join('');
  $('game').classList.toggle('hidden',done);$('finish').classList.toggle('hidden',!done);
@@ -546,12 +614,14 @@ $('klass').onchange=e=>{state.klass=e.target.value;store()};
 $('group').onchange=e=>{state.group=e.target.value;store()};
 const validName=v=>/^[\p{L}][\p{L}’' -]{1,59}$/u.test(String(v||'').trim());
 function validStudent(){
+ if(teacherMode)return true;
  if(!validName(state.surname)){$('surname').focus();$('syncState').textContent='Введи своє прізвище (щонайменше дві літери).';return false}
  if(!validName(state.firstname)){$('firstname').focus();$('syncState').textContent='Введи своє ім’я (щонайменше дві літери).';return false}
  if(!['1','2'].includes(String(state.group))){$('group').focus();$('syncState').textContent='Обери групу 1 або 2.';return false}
  return true;
 }
 function enqueue(l,index){
+ if(teacherMode)return;
  const n=index+1;
  const event={apiVersion:1,eventId:state.sessionId+'-level-'+n,sessionId:state.sessionId,
   klass:state.klass,group:state.group,surname:state.surname.trim(),firstname:state.firstname.trim(),
@@ -563,6 +633,7 @@ function enqueue(l,index){
  storeQueue();
 }
 async function sendPending(){
+ if(teacherMode)return;
  if(sending||!outbox.length||!navigator.onLine){updateSync();return}
  sending=true;updateSync();
  try{
@@ -578,12 +649,15 @@ async function sendPending(){
  finally{sending=false;updateSync()}
 }
 $('next').onclick=()=>{
- if(!passed||!validStudent())return;
+ if(!passed)return;
+ if(teacherMode){state.step=Math.min(9,state.step+1);passed=false;paint();window.scrollTo({top:0,behavior:'smooth'});return;}
+ if(!validStudent())return;
  const index=state.step,l=levels[index];
  if(state.levelMisses===0)state.firstTry++;
  enqueue(l,index);state.levelMisses=0;state.step++;passed=false;store();paint();sendPending();window.scrollTo({top:0,behavior:'smooth'});
 };
 $('reset').onclick=()=>{
+ if(teacherMode){state=fresh();state.surname='Вчитель';state.firstname='Демо';state.group='1';passed=false;editHistory.clear();paint();return;}
  if(!confirm('Скинути всі 10 рівнів і почати нову спробу? Уже відправлені рядки залишаться в журналі.'))return;
  const person={surname:state.surname,firstname:state.firstname,klass:state.klass,group:state.group};
  state=Object.assign(fresh(),person);passed=false;store();paint();window.scrollTo(0,0);
@@ -592,12 +666,93 @@ $('copy').onclick=async()=>{
  const t='Операція «Розгалуження» · 8 клас\n'+state.surname+' '+state.firstname+' · '+state.klass+' · група '+state.group+'\n10/10 рівнів · 12/12 балів\nЗ першої спроби: '+state.firstTry+'/10\nПомилкових перевірок: '+state.misses;
  try{await navigator.clipboard.writeText(t);$('copy').textContent='✓ Скопійовано'}catch{prompt('Скопіюй результат:',t)}
 };
+
+function dismissTeacherGate(){
+ $('teacherGate').classList.add('hidden');
+ $('teacherCode').value='';
+ $('teacherError').textContent='';
+ $('teacherOpen').focus();
+}
+function enterTeacherMode(){
+ studentSnapshot=state;
+ studentPassedSnapshot=passed;
+ teacherMode=true;
+ state=fresh();
+ state.surname='Вчитель';state.firstname='Демо';state.klass=studentSnapshot.klass;state.group='1';
+ passed=false;
+ editHistory.clear();
+ document.body.classList.add('teacher-active');
+ $('teacherPanel').classList.remove('hidden');
+ $('teacherOpen').textContent='👩‍🏫 Режим увімкнено';
+ $('teacherOpen').disabled=true;
+ $('teacherGate').classList.add('hidden');
+ $('teacherCode').value='';$('teacherError').textContent='';
+ paint();
+}
+function exitTeacherMode(){
+ if(!teacherMode)return;
+ teacherMode=false;
+ state=studentSnapshot;
+ passed=studentPassedSnapshot;
+ studentSnapshot=null;
+ editHistory.clear();
+ document.body.classList.remove('teacher-active');
+ $('teacherPanel').classList.add('hidden');
+ $('teacherOpen').disabled=false;
+ $('teacherOpen').textContent='👩‍🏫 Режим учителя';
+ paint();
+ sendPending();
+}
+$('teacherOpen').onclick=()=>{
+ if(teacherMode)return;
+ $('teacherGate').classList.remove('hidden');
+ $('teacherCode').value='';
+ $('teacherError').textContent='';
+ $('teacherCode').focus();
+};
+$('teacherCancel').onclick=dismissTeacherGate;
+$('teacherGate').addEventListener('click',event=>{
+ if(event.target===$('teacherGate'))dismissTeacherGate();
+});
+$('teacherCode').addEventListener('keydown',event=>{
+ if(event.key==='Enter'){$('teacherUnlock').click();}
+ if(event.key==='Escape')dismissTeacherGate();
+});
+$('teacherUnlock').onclick=()=>{
+ const typed=$('teacherCode').value.normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('uk-UA');
+ if(typed!==TEACHER_ACCESS){
+  $('teacherError').textContent='Неправильний код. Спробуй ще раз.';
+  $('teacherCode').value='';$('teacherCode').focus();return;
+ }
+ enterTeacherMode();
+};
+$('teacherLevels').addEventListener('click',event=>{
+ if(!teacherMode)return;
+ const button=event.target.closest('button[data-level]');
+ if(!button)return;
+ const selected=Number(button.dataset.level);
+ if(!Number.isInteger(selected)||selected<0||selected>=levels.length)return;
+ state.step=selected;passed=false;editHistory.clear();paint();
+});
+$('teacherSolution').onclick=()=>{
+ if(!teacherMode)return;
+ const b=entry();b.manual=true;b.draft=TEACHER_SOLUTIONS[state.step];b.caret=0;
+ passed=false;
+ paint();
+ $('codeEditor').setSelectionRange(0,0);
+ $('cursorTip').textContent='👩‍🏫 Показано еталонне рішення. Можна змінювати код або запускати тести.';
+};
+$('teacherRun').onclick=()=>{
+ if(!teacherMode)return;
+ check();
+};
+$('teacherExit').onclick=exitTeacherMode;
 window.addEventListener('online',()=>{sendPending();updateSync()});
 window.addEventListener('offline',updateSync);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)sendPending()});
 const clock=()=>read(TIME,{seconds:0});
 let last=Date.now();
-function tick(){const now=Date.now(),seconds=Math.min(30,Math.floor(Math.max(0,now-last)/1000));last=now;if(document.hidden||seconds<=0)return;try{const c=clock();c.seconds=Math.max(0,Number(c.seconds)||0)+seconds;localStorage.setItem(TIME,JSON.stringify(c))}catch{}}
+function tick(){if(teacherMode){last=Date.now();return;}const now=Date.now(),seconds=Math.min(30,Math.floor(Math.max(0,now-last)/1000));last=now;if(document.hidden||seconds<=0)return;try{const c=clock();c.seconds=Math.max(0,Number(c.seconds)||0)+seconds;localStorage.setItem(TIME,JSON.stringify(c))}catch{}}
 window.addEventListener('pagehide',tick);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=Date.now()});
 setInterval(tick,10000);
