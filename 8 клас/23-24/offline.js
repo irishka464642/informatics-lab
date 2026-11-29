@@ -4,7 +4,7 @@
  const status=document.getElementById('offlineState');if(!status)return;
  const scriptURL=new URL('sw.js',document.currentScript.src);
  const scope=new URL('./',scriptURL);
- const CACHE='branching8-offline-20261129-v7';
+ const CACHE='branching8-offline-20261129-v8';
  const FILES=['./','./index.html','./progress/','./progress/index.html','./offline.js'];
  let installed=false,pending=false;
  const set=(message,kind)=>{status.textContent=message;status.dataset.state=kind};
@@ -37,7 +37,9 @@
    if(!reg){
     if(!navigator.onLine){show();return}
     reg=await navigator.serviceWorker.register(scriptURL.href,{scope:scope.href,updateViaCache:'none'});
-   }else if(navigator.onLine)reg.update().catch(()=>{});
+   }else if(navigator.onLine){
+    try {await reg.update()}catch{}
+   }
    await navigator.serviceWorker.ready;
    installed=await ready();
    if(!installed&&navigator.onLine){
