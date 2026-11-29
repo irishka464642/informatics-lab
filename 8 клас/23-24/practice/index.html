@@ -645,6 +645,29 @@ function check(){
  if(state.step===3){$('next').disabled=!state.ownPassed;el.innerHTML+=' Щоб завершити проєкт, виконай власний тест нижче.';}
 }
 $('check').onclick=check;
+$('projectTitle').oninput=e=>{
+ state.projectTitle=e.target.value;
+ if(state.step===3){passed=false;state.ownPassed=false;$('next').disabled=true}
+ store();
+};
+$('myRun').onclick=()=>{
+ const box=$('myResult');box.className='own-status';
+ if(teacherMode){box.className+=' good';box.textContent='👩‍🏫 Демонстраційний тест.';state.ownPassed=true;$('next').disabled=!passed;return}
+ if(state.step!==3||!passed){box.className+=' bad';box.textContent='Спочатку пройди всі автоматичні перевірки проєкту.';return}
+ try{
+  const failed=Number($('myFailed').value);
+  if(!Number.isInteger(failed)||failed<0||failed>99)throw Error('Кількість спроб має бути цілим числом від 0 до 99.');
+  const vars={banned:$('myBanned').value==='true',failed,trusted:$('myTrusted').value==='true',alert:$('myAlert').value==='true'};
+  if(levels[3].tests.some(t=>Object.keys(vars).every(k=>t.vars[k]===vars[k])))throw Error('Цей набір уже є в готових прикладах. Зміни хоча б одне значення.');
+  const outcome=traceProgram(compile($('codeEditor').value.trim()),vars);
+  const expected=$('myExpected').value;
+  if(outcome.out!==expected){
+   box.className+=' bad';box.innerHTML='❌ Твій прогноз: <b>'+escapeHTML(expected)+'</b>. Програма вивела: <b>'+escapeHTML(outcome.out)+'</b>. Переглянь умови та повтори тест.';return;
+  }
+  state.ownPassed=true;store();$('next').disabled=false;
+  box.className+=' good';box.innerHTML='✅ Власний тест зараховано! <code>'+escapeHTML(formatInputs(vars))+'</code> → <b>'+escapeHTML(outcome.out)+'</b>';
+ }catch(e){box.className+=' bad';box.textContent='⚠️ '+e.message}
+};
 $('hint').onclick=()=>{const l=levels[state.step];const box=$('feedback');box.className='feedback';box.innerHTML='<strong>💡 Підказка:</strong> '+escapeHTML(l.hint)};
 $('clear').onclick=()=>{delete state.parts[String(state.step)];passed=false;store();paint()};
 $('surname').oninput=e=>{state.surname=e.target.value;store()};
