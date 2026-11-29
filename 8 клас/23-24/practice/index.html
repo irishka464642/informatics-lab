@@ -309,7 +309,7 @@ function paint(){
  $('progressFill').style.width=(state.step*25)+'%';
  $('pips').innerHTML=levels.map((x,i)=>'<div class="pip '+(i<state.step?'done':i===state.step?'current':'')+'">'+(i<state.step?'✓':i+1)+'</div>').join('');
  $('game').classList.toggle('hidden',done);$('finish').classList.toggle('hidden',!done);
- if(done){$('finishText').innerHTML='Пройдено <strong>10 із 4 вправи</strong> · <strong>12/12 балів</strong> · з першої спроби: '+state.firstTry+'/10 · помилкових перевірок: '+state.misses+'.';updateSync();return}
+ if(done){$('finishText').innerHTML='Виконано <strong>4 практичні вправи</strong> · <strong>12/12 балів</strong> · проєкт «'+escapeHTML(state.projectTitle||'Кіберпомічник')+'» · з першої спроби: '+state.firstTry+'/4.';updateSync();return}
  const l=levels[state.step],b=entry();
  $('levelTag').textContent=l.tag+' · '+l.points+' б.';
  $('levelTitle').textContent=l.title;$('levelDescription').textContent=l.desc;
@@ -619,6 +619,13 @@ function check(){
    if(l.type==='program'&&(!b.conditions.if.length||!b.conditions.elif.length||!b.actions.if||!b.actions.elif||!b.actions.else))throw Error('Склади обидві умови й обери три дії.');
   }
   program=compile(sourceFor(l,b));
+  if(state.step===2&&program.branches.length!==2)throw Error('Термометр повинен містити if, elif та else.');
+  if(state.step===3){
+   if(state.projectTitle.trim().length<4)throw Error('Придумай власну назву проєкту (мінімум 4 символи).');
+   const src=sourceFor(l,b);
+   if(!/\band\b/.test(src)||!/\bor\b/.test(src)||!/\bnot\b/.test(src))throw Error('У проєкті застосуй усі три операції: and, or, not.');
+   if(program.branches.length!==2)throw Error('Фінальний проєкт має містити if, elif, else.');
+  }
  }catch(e){state.misses++;state.levelMisses++;store();passed=false;$('next').disabled=true;el.className='feedback bad';el.textContent='⚠️ '+e.message;showExecution([],'Не вдалося запустити код: '+e.message);return}
  const rows=[];let fail='';
  for(const testcase of l.tests){
@@ -635,6 +642,7 @@ function check(){
  }
  passed=true;$('next').disabled=false;el.className='feedback good';
  el.innerHTML='<strong>✅ Усі '+rows.length+' тести пройдено!</strong> Нижче — результати запуску програми для кожного набору даних.';
+ if(state.step===3){$('next').disabled=!state.ownPassed;el.innerHTML+=' Щоб завершити проєкт, виконай власний тест нижче.';}
 }
 $('check').onclick=check;
 $('hint').onclick=()=>{const l=levels[state.step];const box=$('feedback');box.className='feedback';box.innerHTML='<strong>💡 Підказка:</strong> '+escapeHTML(l.hint)};
@@ -658,7 +666,7 @@ function enqueue(l,index){
   klass:state.klass,group:state.group,surname:state.surname.trim(),firstname:state.firstname.trim(),
   lessonDate:DATES[state.klass],lessonId:'24',gameTitle:'Майстерня Python · Практичні вправи',
   taskNo:'Практична вправа '+n+' · '+l.title,progress:n,maxProgress:4,
-  score:l.points,maxScore:l.points,firstTry:state.firstTry,
+  score:l.points,maxScore:l.points,firstTry:state.firstTry,projectTitle:index===3?state.projectTitle:'',
   questionMisses:state.levelMisses,totalMisses:state.misses};
  if(!outbox.some(x=>x.eventId===event.eventId))outbox.push(event);
  storeQueue();
@@ -680,7 +688,7 @@ async function sendPending(){
  finally{sending=false;updateSync()}
 }
 $('next').onclick=()=>{
- if(!passed)return;
+ if(!passed||(state.step===3&&!state.ownPassed))return;
  if(teacherMode){state.step=Math.min(3,state.step+1);passed=false;paint();window.scrollTo({top:0,behavior:'smooth'});return;}
  if(!validStudent())return;
  const index=state.step,l=levels[index];
@@ -768,6 +776,7 @@ $('teacherLevels').addEventListener('click',event=>{
 $('teacherSolution').onclick=()=>{
  if(!teacherMode)return;
  const b=entry();b.manual=true;b.draft=TEACHER_SOLUTIONS[state.step];b.caret=0;
+ if(state.step===3)state.projectTitle='Демонстраційний кіберпомічник';
  passed=false;
  paint();
  $('codeEditor').setSelectionRange(0,0);
@@ -776,6 +785,7 @@ $('teacherSolution').onclick=()=>{
 $('teacherRun').onclick=()=>{
  if(!teacherMode)return;
  check();
+ if(state.step===3&&passed){state.ownPassed=true;$('next').disabled=false;}
 };
 $('teacherExit').onclick=exitTeacherMode;
 window.addEventListener('online',()=>{sendPending();updateSync()});
