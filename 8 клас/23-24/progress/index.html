@@ -75,9 +75,20 @@ h2{font-size:19px;color:#ffcb7c;margin:0 0 16px;letter-spacing:.03em}
   <p class="note" id="mistakes">Помилкових перевірок: 0</p>
  </section>
  <section><h2>НАГОРОДИ ТА ЗВАННЯ</h2><div class="awards" id="badges"></div></section>
- <section><h2>ЖУРНАЛ МІСІЙ</h2><div class="journal" id="journal"></div></section>
- <section><h2>ПРОДОВЖИТИ РОБОТУ</h2><div class="actions"><a class="btn primary" href="../">🚀 До гри</a><button class="btn" id="copy">📋 Скопіювати результат</button></div></section>
- <div class="offline"><strong>📴 Картка працює без інтернету.</strong> Дані оновлюються на основі прогресу, збереженого на цьому телефоні. Усі 10 рівнів, картка та нагороди доступні після одноразового кешування.
+ <section><h2>ЖУРНАЛ МІСІЙ</h2><div class="journal" id="journal"></div></section><section><h2>УРОК №24 · ПРАКТИЧНА МАЙСТЕРНЯ</h2>
+<p class="progress-text">Написання проєктів із розгалуженнями</p>
+<div class="stats">
+ <div class="stat gold"><strong id="practiceCount">0/4</strong><span>практичні вправи</span></div>
+ <div class="stat"><strong id="practicePoints">0/12</strong><span>балів за проєкт</span></div>
+ <div class="stat"><strong id="practiceCases">0/20</strong><span>готові набори перевірено</span></div>
+ <div class="stat"><strong id="practiceTime">0 хв</strong><span>час у майстерні</span></div>
+</div><p class="note" id="projectName">Власний проєкт ще не створено</p>
+<div class="awards" id="practiceBadges"></div>
+<h2 style="margin-top:20px">ЖУРНАЛ ПРАКТИЧНИХ ВПРАВ</h2><div class="journal" id="practiceJournal"></div>
+<div class="actions" style="margin-top:14px"><a class="btn primary" href="../practice/">🛠️ Написати власний проєкт</a></div>
+</section>
+ <section><h2>ПРОДОВЖИТИ РОБОТУ</h2><div class="actions"><a class="btn" href="../">🧩 До 10 рівнів</a><a class="btn primary" href="../practice/">🛠️ Практична майстерня</a><button class="btn" id="copy">📋 Скопіювати результат</button></div></section>
+ <div class="offline"><strong>📴 Картка працює без інтернету.</strong> Дані оновлюються на основі прогресу, збереженого на цьому телефоні. 10 рівнів, практична майстерня, картка та нагороди доступні після одноразового кешування.
   <div class="offline-status" id="offlineState" aria-live="polite">⏳ Перевіряємо офлайн-готовність…</div>
   <p class="note" id="outbox">Коли інтернет повернеться, відкрий гру для відправлення результатів у Google-журнал.</p>
  </div>
@@ -96,6 +107,8 @@ const read=(key,base)=>{try{const obj=JSON.parse(localStorage.getItem(key)||'nul
 let summary='';
 function render(){
  const v=read(KEY,{}),seconds=read(TIME,{seconds:0}).seconds||0,queue=read(OUTBOX,[]);
+ const workshop=read('branching-practice8-v1',{}),practiceTime=read('branching-practice8-time-v1',{seconds:0}).seconds||0;
+ const practiceQueue=read('branching-practice8-v1-outbox',[]);
  const n=Math.max(0,Math.min(10,Math.trunc(Number(v.step)||0)));
  const pts=points.slice(0,n).reduce((a,b)=>a+b,0);
  const completeTests=testCounts.slice(0,n).reduce((a,b)=>a+b,0);
@@ -129,8 +142,38 @@ function render(){
   const status=done?'✓ Виконано':current?'● Тепер':'🔒 Чекає';
   return '<div class="entry '+(done?'done':current?'current':'')+'"><div class="entry-head"><span>РІВЕНЬ '+(i+1)+'</span><span class="chip">'+status+'</span></div><strong>'+safe(title)+'</strong><small>'+points[i]+' б. · '+testCounts[i]+' наборів даних'+(done?' · перевірено':'')+'</small></div>';
  }).join('');
- const waiting=Array.isArray(queue)?queue.length:0;
- $('outbox').textContent=waiting?'Ненадіслані результати: '+waiting+'. Відкрий гру після відновлення інтернету — результати будуть надіслані.':'Результати надсилаються з гри до спільного Google-журналу після завершення рівнів.';
+
+ const ps=Math.max(0,Math.min(4,Math.trunc(Number(workshop.step)||0)));
+ const pp=[2,2,3,5].slice(0,ps).reduce((sum,x)=>sum+x,0);
+ const ct=[3,4,5,8].slice(0,ps).reduce((sum,x)=>sum+x,0);
+ $('practiceCount').textContent=ps+'/4';
+ $('practicePoints').textContent=pp+'/12';
+ $('practiceCases').textContent=ct+'/20';
+ const timeSeconds=Math.max(0,Number(practiceTime)||0);
+ $('practiceTime').textContent=timeSeconds>=3600
+  ?Math.floor(timeSeconds/3600)+' год '+Math.floor(timeSeconds%3600/60)+' хв'
+  :Math.floor(timeSeconds/60)+' хв';
+ $('projectName').textContent=workshop.projectTitle
+  ?'Назва проєкту: «'+workshop.projectTitle+'» · '+(workshop.ownPassed?'Власний тест виконано':'Власний тест очікує перевірки')
+  :'Власний проєкт ще не створено';
+ const practiceTitles=['Знайди помилку датчика','Подвійний захист акаунта','Розумний термометр','Мій проєкт «Кіберпомічник»'];
+ const practicePoints=[2,2,3,5],practiceTests=[3,4,5,8];
+ $('practiceJournal').innerHTML=practiceTitles.map((title,i)=>{
+  const done=i<ps,current=i===ps;
+  return '<div class="entry '+(done?'done':current?'current':'')+'"><div class="entry-head"><span>ВПРАВА '+(i+1)+'</span><span class="chip">'+(done?'✓ Виконано':current?'● Зараз':'🔒 Чекає')+'</span></div>'+
+   '<strong>'+safe(title)+'</strong><small>'+practicePoints[i]+' б. · '+practiceTests[i]+' автоматичних тестів</small></div>';
+ }).join('');
+ const awards=[
+  ['✏️ Перша самостійна зміна коду',ps>=1],
+  ['🧠 Майстер логічних умов',ps>=2],
+  ['🌡️ Програміст із elif',ps>=3],
+  ['🛡️ Автор «Кіберпомічника»',ps>=4],
+  ['🔬 Незалежний тестувальник',ps>=4&&!!workshop.ownPassed]
+ ];
+ $('practiceBadges').innerHTML=awards.map(([label,yes])=>'<span class="award '+(yes?'':'locked')+'">'+(yes?'':'🔒 ')+safe(label)+'</span>').join('');
+
+ const waiting=(Array.isArray(queue)?queue.length:0)+(Array.isArray(practiceQueue)?practiceQueue.length:0);
+ $('outbox').textContent=waiting?'Ненадіслані результати: '+waiting+'. Відкрий потрібну гру після відновлення інтернету — результати будуть надіслані.':'Результати надсилаються з гри до спільного Google-журналу після завершення рівнів.';
  summary='Операція «Розгалуження» · 8 клас\n'+(name||'Учень')+' · '+klass+group+
   '\nРівні: '+n+'/10\nБали: '+pts+'/12\nТестів пройдено: '+completeTests+'/43\nПеревірок: '+checks+
   '\nЗ першої спроби: '+first+'/10\nПомилкових перевірок: '+errors+'\nОчікують надсилання: '+waiting;
