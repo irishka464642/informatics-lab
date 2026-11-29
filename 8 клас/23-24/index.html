@@ -344,10 +344,25 @@ function insertText(text,kind='token'){
   else if(beforeCurrent.length)token=token.slice(Math.min(beforeCurrent.length,token.match(/^ */)?.[0].length||0));
   if(afterCurrent.trim())token+='\n';
   else if(tail&&tail[0]!=='\n'&&tail.trim())token+='\n';
-  // Додати розрив після вставленого рядка, якщо він не останній.
-  if(tail&&tail[0]==='\n'){}else if(!tail&&token&&!token.endsWith('\n'))token+='\n';
+  // Наприкінці коду не додаємо зайвий перенос: перевіряльник очікує рівно 4 або 6 рядків.
  }
  applyEdit(head+token+tail,start+token.length);
+}
+function insertAction(value){
+ const ed=$('codeEditor');activateEditor();
+ const raw=ed.value,{start}=caretPosition();
+ const lineStart=raw.lastIndexOf('\n',start-1)+1;
+ const lineEndRaw=raw.indexOf('\n',start),lineEnd=lineEndRaw<0?raw.length:lineEndRaw;
+ const line=raw.slice(lineStart,lineEnd);
+ const match=/print\(\s*(["'])(.*?)\1\s*\)/.exec(line);
+ if(match){
+  // Коли курсор стоїть у рядку print, змінюємо лише текст виведення.
+  const quoteAt=lineStart+match.index+match[0].indexOf(match[1])+1;
+  const quoteEnd=quoteAt+match[2].length;
+  applyEdit(raw.slice(0,quoteAt)+value+raw.slice(quoteEnd),quoteAt+value.length);
+ }else{
+  insertText('    print("'+value+'")','block');
+ }
 }
 function removeNearCursor(){
  const ed=$('codeEditor');activateEditor();
@@ -416,7 +431,7 @@ $('builder').addEventListener('click',e=>{
   else if(action==='add'){const block=l.blocks.find(x=>x[0]===value);if(block)insertText(block[1],'block')}
   else if(action==='undo')undoManual();
   else if(action==='clearTokens')clearLineCondition();
-  else if(action.startsWith('action-'))insertText('print("'+value+'")','raw');
+  else if(action.startsWith('action-'))insertAction(value);
   return;
  }
  const before=sourceFor(l,b);
