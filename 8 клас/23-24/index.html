@@ -94,6 +94,7 @@ h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 9px;letter-spaci
 .execution-output{font:700 13px/1.6 ui-monospace,Consolas,monospace;margin:7px 0 5px;padding:9px;background:#071724;border-left:3px solid #78d6ad;border-radius:6px;color:#abffde}
 .execution-item.fail .execution-output{border-color:#f4a19d}
 .execution-verdict{font-size:12px;margin-top:6px;color:#d2e3ef}
+.execution-summary{border-top:1px solid #577a90;color:#d5fceb;margin-top:11px;padding-top:9px;font-size:13px;font-weight:850}
 .execution-branch{font-size:12px;color:#ffdaaa;margin-top:5px}
 @media(max-width:640px){.execution{padding:10px}.execution-item{padding:9px}.execution-item pre,.execution-condition{font-size:11px}}
 
@@ -127,7 +128,7 @@ h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 9px;letter-spaci
  <div class="toolbar"><button class="btn primary" id="check">▶ Перевірити програму</button><button class="btn" id="hint">💡 Підказка</button><button class="btn" id="clear">↺ Очистити рівень</button></div>
  <div class="feedback hidden" id="feedback" aria-live="polite"></div>
  <section class="execution hidden" id="executionResults" aria-live="polite" aria-label="Результати виконання програми">
-  <h2>🖥️ Результати виконання програми</h2>
+  <h2>🖥️ Результати виконання програми · <span id="executionLevel"></span></h2>
   <p class="execution-lead">Перевіряємо, яку гілку обирає програма та що виводить команда <code>print()</code> для кожного набору даних.</p>
   <div class="execution-list" id="executionList"></div>
  </section>
@@ -294,6 +295,7 @@ function formatInputs(vars){
 }
 function showExecution(rows,error){
  const panel=$('executionResults'),list=$('executionList');
+ $('executionLevel').textContent=String(state.step+1);
  panel.classList.remove('hidden');
  list.innerHTML=rows.map((row,i)=>{
   const checked=row.ok;
@@ -305,7 +307,8 @@ function showExecution(rows,error){
    '<div class="execution-output">Консоль → '+escapeHTML(row.trace.out)+'</div>'+
    '<div class="execution-verdict">Очікувалося: <strong>'+escapeHTML(row.testcase.out)+'</strong></div>'+
    '</article>';
- }).join('')+(error?'<div class="execution-item fail">⚠️ Програму не вдалося виконати до кінця: '+escapeHTML(error)+'</div>':'');
+ }).join('')+(error?'<div class="execution-item fail">⚠️ Програму не вдалося виконати до кінця: '+escapeHTML(error)+'</div>':'')+
+ (rows.length?'<div class="execution-summary">Підсумок: '+rows.filter(r=>r.ok).length+' із '+rows.length+' виконаних тестів дали очікуваний результат.</div>':'');
 }
 
 function sourceFor(l,b){
@@ -322,7 +325,7 @@ function check(){
   if(l.type==='order'&&b.blocks.length!==(l.blocks.length===8?6:4))throw Error('Збери всі рядки програми в правильному порядку.');
   if(l.type==='program'&&(!b.conditions.if.length||!b.conditions.elif.length||!b.actions.if||!b.actions.elif||!b.actions.else))throw Error('Склади обидві умови й обери три дії.');
   program=compile(sourceFor(l,b));
- }catch(e){state.misses++;state.levelMisses++;store();passed=false;$('next').disabled=true;el.className='feedback bad';el.textContent='⚠️ '+e.message;$('executionResults').classList.add('hidden');$('executionList').innerHTML='';return}
+ }catch(e){state.misses++;state.levelMisses++;store();passed=false;$('next').disabled=true;el.className='feedback bad';el.textContent='⚠️ '+e.message;showExecution([],'Не вдалося запустити код: '+e.message);return}
  const rows=[];let fail='';
  for(const testcase of l.tests){
   try{
