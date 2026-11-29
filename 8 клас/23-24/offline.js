@@ -4,7 +4,7 @@
  const status=document.getElementById('offlineState');if(!status)return;
  const scriptURL=new URL('sw.js',document.currentScript.src);
  const scope=new URL('./',scriptURL);
- const CACHE='branching8-offline-20261129-v1';
+ const CACHE='branching8-offline-20261129-v2';
  const FILES=['./','./index.html','./progress/','./progress/index.html','./offline.js'];
  let installed=false,pending=false;
  const set=(message,kind)=>{status.textContent=message;status.dataset.state=kind};
