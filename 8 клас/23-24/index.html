@@ -79,6 +79,24 @@ h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 9px;letter-spaci
 .finish .emoji{font-size:60px}.finish h2{font-size:28px;margin:8px 0;color:#ffe1a2}
 .footer{margin-top:18px;font-size:12px;color:#aebfd0;text-align:center}
 @media(max-width:640px){.wrap{padding:8px 9px 36px}.student{padding:8px 9px}.student-head strong{font-size:12px}.fields{grid-template-columns:1fr 1fr;row-gap:4px}.field input,.field select{height:31px}.card{padding:13px}.alg{padding:10px 11px}.alg li{font-size:12px}.workspace{padding:10px}.chip{font-size:12px;min-height:44px}.code{font-size:12px;padding:10px}.top-actions{width:100%}.top-link,.reset-btn{flex:1;text-align:center}.pip{min-width:26px;height:26px}}
+
+/* Зрозумілі результати виконання коду для кожного тестового набору */
+.execution{margin-top:13px;padding:14px;background:#0d2032;border:1px solid #568aa0;border-radius:13px}
+.execution h2{margin:0 0 5px;color:#ffda92;font-size:17px}
+.execution-lead{font-size:12px;color:#caddea;margin:0 0 12px}
+.execution-list{display:grid;gap:10px}
+.execution-item{padding:12px;background:#172e43;border:1px solid #48657d;border-radius:11px}
+.execution-item.pass{border-color:#4f9d89}.execution-item.fail{border-color:#c98080;background:#392b36}
+.execution-heading{font-size:13px;font-weight:900;color:#ffe5b2;margin-bottom:7px}
+.execution-item pre{font:700 12px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0;padding:9px 10px;border:1px solid #3d637a;border-radius:7px;background:#071b2b;color:#ccf5f8}
+.execution-condition{font:700 12px/1.6 ui-monospace,Consolas,monospace;color:#d8e8f5;background:#20394d;padding:4px 7px;border-radius:5px;margin:4px 0}
+.execution-condition b{color:#ffdc92}
+.execution-output{font:700 13px/1.6 ui-monospace,Consolas,monospace;margin:7px 0 5px;padding:9px;background:#071724;border-left:3px solid #78d6ad;border-radius:6px;color:#abffde}
+.execution-item.fail .execution-output{border-color:#f4a19d}
+.execution-verdict{font-size:12px;margin-top:6px;color:#d2e3ef}
+.execution-branch{font-size:12px;color:#ffdaaa;margin-top:5px}
+@media(max-width:640px){.execution{padding:10px}.execution-item{padding:9px}.execution-item pre,.execution-condition{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -108,6 +126,11 @@ h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 9px;letter-spaci
  <div class="workspace"><div class="work-title" id="workTitle"></div><div id="builder"></div></div>
  <div class="toolbar"><button class="btn primary" id="check">▶ Перевірити програму</button><button class="btn" id="hint">💡 Підказка</button><button class="btn" id="clear">↺ Очистити рівень</button></div>
  <div class="feedback hidden" id="feedback" aria-live="polite"></div>
+ <section class="execution hidden" id="executionResults" aria-live="polite" aria-label="Результати виконання програми">
+  <h2>🖥️ Результати виконання програми</h2>
+  <p class="execution-lead">Перевіряємо, яку гілку обирає програма та що виводить команда <code>print()</code> для кожного набору даних.</p>
+  <div class="execution-list" id="executionList"></div>
+ </section>
  <div class="toolbar"><button class="btn primary" id="next" disabled>Наступний рівень →</button></div>
 </section>
 <section class="finish hidden" id="finish">
@@ -211,6 +234,7 @@ function paint(){
  $('workTitle').textContent=l.type==='program'?'Фінальна мініпрограма':l.type==='order'?'Порядок команд':'Логічна умова';
  $('builder').innerHTML=l.type==='choice'?renderChoice(l,b):l.type==='tags'?renderTags(l,b):l.type==='order'?renderOrder(l,b):renderProgram(l,b);
  $('feedback').className='feedback hidden';$('feedback').innerHTML='';
+ $('executionResults').classList.add('hidden');$('executionList').innerHTML='';
  $('next').disabled=!passed;
  $('next').textContent=state.step===9?'Завершити операцію ✓':'Наступний рівень →';
  updateSync();
@@ -254,7 +278,36 @@ function compile(source){
  if(!/^else:\s*$/.test(rows[4]))throw Error('П’ятий рядок має бути else:');
  return{branches:[first,{condition:elif[1].trim(),out:printer(rows[3])}],fallback:printer(rows[5])};
 }
-function outputFor(program,vars){for(const b of program.branches){if(evaluate(b.condition,vars))return b.out}return program.fallback}
+function traceProgram(program,vars){
+ const conditions=[];
+ for(let i=0;i<program.branches.length;i++){
+  const branch=program.branches[i],kind=i===0?'if':'elif';
+  const matched=evaluate(branch.condition,vars);
+  conditions.push({kind,expression:branch.condition,matched});
+  if(matched)return {out:branch.out,branch:kind,conditions};
+ }
+ return {out:program.fallback,branch:'else',conditions};
+}
+function outputFor(program,vars){return traceProgram(program,vars).out}
+function formatInputs(vars){
+ return Object.entries(vars).map(([k,v])=>k+' = '+(v===true?'True':v===false?'False':v)).join(', ');
+}
+function showExecution(rows,error){
+ const panel=$('executionResults'),list=$('executionList');
+ panel.classList.remove('hidden');
+ list.innerHTML=rows.map((row,i)=>{
+  const checked=row.ok;
+  const conds=row.trace.conditions.map(c=>'<div class="execution-condition"><b>'+c.kind+'</b> '+escapeHTML(c.expression)+' → '+(c.matched?'True':'False')+'</div>').join('');
+  return '<article class="execution-item '+(checked?'pass':'fail')+'">'+
+   '<div class="execution-heading">Тест '+(i+1)+' · '+(checked?'✅ Правильно':'❌ Результат не збігається')+'</div>'+
+   '<pre>Вхідні дані:\n'+escapeHTML(formatInputs(row.testcase.vars))+'</pre>'+
+   conds+'<div class="execution-branch">Виконана гілка: <strong>'+row.trace.branch+'</strong></div>'+
+   '<div class="execution-output">Консоль → '+escapeHTML(row.trace.out)+'</div>'+
+   '<div class="execution-verdict">Очікувалося: <strong>'+escapeHTML(row.testcase.out)+'</strong></div>'+
+   '</article>';
+ }).join('')+(error?'<div class="execution-item fail">⚠️ Програму не вдалося виконати до кінця: '+escapeHTML(error)+'</div>':'');
+}
+
 function sourceFor(l,b){
  if(l.type==='choice')return b.value?'if '+b.value+':\n    print("'+l.yes+'")\nelse:\n    print("'+l.no+'")':'';
  if(l.type==='tags')return 'if '+b.tokens.join(' ')+':\n    print("'+l.yes+'")\nelse:\n    print("'+l.no+'")';
@@ -269,16 +322,22 @@ function check(){
   if(l.type==='order'&&b.blocks.length!==(l.blocks.length===8?6:4))throw Error('Збери всі рядки програми в правильному порядку.');
   if(l.type==='program'&&(!b.conditions.if.length||!b.conditions.elif.length||!b.actions.if||!b.actions.elif||!b.actions.else))throw Error('Склади обидві умови й обери три дії.');
   program=compile(sourceFor(l,b));
- }catch(e){state.misses++;state.levelMisses++;store();passed=false;$('next').disabled=true;el.className='feedback bad';el.textContent='⚠️ '+e.message;return}
+ }catch(e){state.misses++;state.levelMisses++;store();passed=false;$('next').disabled=true;el.className='feedback bad';el.textContent='⚠️ '+e.message;$('executionResults').classList.add('hidden');$('executionList').innerHTML='';return}
  const rows=[];let fail='';
- for(const testcase of l.tests){try{const out=outputFor(program,testcase.vars);rows.push({testcase,out,ok:out===testcase.out})}catch(e){fail=e.message;break}}
+ for(const testcase of l.tests){
+  try{
+   const trace=traceProgram(program,testcase.vars);
+   rows.push({testcase,trace,ok:trace.out===testcase.out});
+  }catch(e){fail=e.message;break}
+ }
+ showExecution(rows,fail);
  if(fail||rows.some(x=>!x.ok)){
   state.misses++;state.levelMisses++;store();passed=false;$('next').disabled=true;el.className='feedback bad';
-  el.innerHTML='<strong>❌ Ще є помилки. '+escapeHTML(fail||'Перевір умови й порядок команд.')+'</strong>'+rows.map((r,i)=>'<div class="testline">'+(r.ok?'✅':'❌')+' Тест '+(i+1)+': '+escapeHTML(Object.entries(r.testcase.vars).map(([k,v])=>k+' = '+(v===true?'True':v===false?'False':v)).join(', '))+' → '+escapeHTML(r.out)+' (потрібно '+escapeHTML(r.testcase.out)+')</div>').join('');
+  el.innerHTML='<strong>❌ Програму виконано, але не всі результати правильні.</strong> Подивися нижче, яку гілку обрала програма та що вона надрукувала.';
   return;
  }
  passed=true;$('next').disabled=false;el.className='feedback good';
- el.innerHTML='<strong>✅ Усі '+rows.length+' тести пройдено!</strong> Твоя програма правильно працює для різних значень. Можеш переходити далі.';
+ el.innerHTML='<strong>✅ Усі '+rows.length+' тести пройдено!</strong> Нижче — результати запуску програми для кожного набору даних.';
 }
 $('check').onclick=check;
 $('hint').onclick=()=>{const l=levels[state.step];const box=$('feedback');box.className='feedback';box.innerHTML='<strong>💡 Підказка:</strong> '+escapeHTML(l.hint)};
