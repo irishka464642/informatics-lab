@@ -278,7 +278,7 @@ function code(line){return '<div class="code">'+line+'</div>'}
 function renderChoice(l,b){
  const selected=b.value;
  const view='<span class="kw">if</span> '+(selected?'<span class="inline">'+escapeHTML(selected)+'</span>':'<span class="slot">Обери умову ↓</span>')+':\n    print("'+escapeHTML(l.yes)+'")\n<span class="kw">else:</span>\n    print("'+escapeHTML(l.no)+'")';
- return '<div class="work-title">✏️ Доповни готову програму</div><div class="subtitle">Обери правильний вираз (після встановлення курсора кнопка вставляє текст на його місці):</div><div class="chips">'+l.options.map(x=>chip(x,'choice',x,selected===x?'picked':'')).join('')+'</div>';
+ return '<div class="work-title">✏️ Доповни готову програму</div><div class="subtitle">Обери правильний вираз: кнопка автоматично замінить умову після if і поставить двокрапку в кінці. Видаляти старий текст не потрібно.</div><div class="chips">'+l.options.map(x=>chip(x,'choice',x,selected===x?'picked':'')).join('')+'</div>';
 }
 function renderTags(l,b){
  const view='<span class="kw">if</span> '+(b.tokens.length?escapeHTML(b.tokens.join(' ')):'<span class="slot">Склади вираз ↓</span>')+':\n    print("'+escapeHTML(l.yes)+'")\n<span class="kw">else:</span>\n    print("'+escapeHTML(l.no)+'")';
@@ -327,6 +327,7 @@ function paint(){
  $('examples').innerHTML=l.tests.map((t,i)=>'<div class="case"><b>'+(i+1)+'.</b><code>'+escapeHTML(Object.entries(t.vars).map(([k,v])=>k+' = '+(v===true?'True':v===false?'False':v)).join(', '))+'</code>→ <span>'+escapeHTML(t.out)+'</span></div>').join('');
  $('workTitle').textContent=l.type==='program'?'Фінальна мініпрограма':l.type==='order'?'Порядок команд':'Логічна умова';
  $('builder').innerHTML=l.type==='choice'?renderChoice(l,b):l.type==='tags'?renderTags(l,b):l.type==='order'?renderOrder(l,b):renderProgram(l,b);
+ if(typeof b.draft==='string'){const fixed=repairMisplacedCondition(b.draft);if(fixed!==b.draft){b.draft=fixed;store();}}
  $('codeEditor').value=sourceFor(l,b);
  $('cursorTip').textContent=b.manual?'✏️ Редагування: натискай кнопки нижче, щоб вставляти їх біля курсора.':'Торкнися коду, щоб поставити курсор і виправити тільки потрібне місце.';
  $('cursorTip').classList.toggle('active',!!b.manual);
@@ -388,6 +389,21 @@ function applyEdit(next,pos,record=true){
  ed.setSelectionRange(newPos,newPos);
  saveEditorChange(next,newPos);
  ed.focus({preventScroll:true});
+}
+// Кнопки на рівнях 1–5 і 8 — це ПОВНІ умови, а не окремі слова.
+// Тому натискання замінює вираз між if та :, не додає текст після двокрапки.
+function replaceChoiceCondition(expression){
+ const ed=$('codeEditor');
+ activateEditor();
+ const original=repairMisplacedCondition(ed.value);
+ const nextLine=original.indexOf('\n');
+ const first=nextLine===-1?original:original.slice(0,nextLine);
+ const suffix=nextLine===-1?'':original.slice(nextLine);
+ const match=/^(\s*)if\b/.exec(first);
+ if(!match){insertText(expression,'token');return;}
+ const replacement=match[1]+'if '+String(expression).trim()+':';
+ applyEdit(replacement+suffix,replacement.length);
+ $('cursorTip').textContent='✅ Умову if замінено правильно — перед двокрапкою. Натисни «Перевірити програму».';
 }
 function insertText(text,kind='token'){
  const ed=$('codeEditor');
@@ -495,7 +511,8 @@ $('builder').addEventListener('click',e=>{
    $('cursorTip').textContent='Умова '+value+': тепер вставляй теги у встановлене місце.';
    return;
   }
-  if(action==='choice'||action==='token')insertText(value);
+  if(action==='choice')replaceChoiceCondition(value);
+  else if(action==='token')insertText(value);
   else if(action==='add'){const block=l.blocks.find(x=>x[0]===value);if(block)insertText(block[1],'block')}
   else if(action==='undo')undoManual();
   else if(action==='clearTokens')clearLineCondition();
@@ -577,7 +594,14 @@ function generatedSource(l,b){
  if(l.type==='order')return b.blocks.map(id=>l.blocks.find(x=>x[0]===id)?.[1]||'').join('\n');
  return 'if '+b.conditions.if.join(' ')+':\n    print("'+(b.actions.if||'')+'")\nelif '+b.conditions.elif.join(' ')+':\n    print("'+(b.actions.elif||'')+'")\nelse:\n    print("'+(b.actions.else||'')+'")';
 }
-function sourceFor(l,b){return typeof b.draft==='string'?b.draft:generatedSource(l,b)}
+// Виправляємо старі чернетки, де кнопка раніше вставляла умову ПІСЛЯ двокрапки.
+function repairMisplacedCondition(raw){
+ return String(raw).replace(/^([ \t]*(?:if|elif))[ \t]*:[ \t]*([^\r\n]+)$/gm,(line,keyword,expression)=>{
+  const expr=expression.trim().replace(/:\s*$/,'').trim();
+  return expr?keyword+' '+expr+':':line;
+ });
+}
+function sourceFor(l,b){return typeof b.draft==='string'?repairMisplacedCondition(b.draft):generatedSource(l,b)}
 function check(){
  const l=levels[state.step],b=entry(),el=$('feedback');state.checks++;store();
  let program;try{
