@@ -4,16 +4,16 @@
  const status=document.getElementById('offlineState');if(!status)return;
  const scriptURL=new URL('sw.js',document.currentScript.src);
  const scope=new URL('./',scriptURL);
- const CACHE='branching8-offline-20261129-v8';
- const FILES=['./','./index.html','./progress/','./progress/index.html','./offline.js'];
+ const CACHE='branching8-offline-20261129-v9';
+ const FILES=['./','./index.html','./progress/','./progress/index.html','./practice/','./practice/index.html','./offline.js'];
  let installed=false,pending=false;
  const set=(message,kind)=>{status.textContent=message;status.dataset.state=kind};
  function show(){
   if(installed){set(navigator.onLine?
-   '✅ Гра, 10 рівнів і картка прогресу збережені для роботи без інтернету.':
-   '📴 Офлайн: гра та картка доступні. Прогрес залишається в телефоні.',
+   '✅ 10 рівнів, практична майстерня та картка збережені для роботи без інтернету.':
+   '📴 Офлайн: обидва уроки та картка доступні. Прогрес зберігається в телефоні.',
    navigator.onLine?'ready':'offline');
-  }else set(navigator.onLine?'⏳ Зберігаємо гру та картку для роботи без інтернету…':
+  }else set(navigator.onLine?'⏳ Зберігаємо обидва уроки та картку для роботи без інтернету…':
     '⚠️ Спочатку відкрий гру один раз з інтернетом і дочекайся ✅.',navigator.onLine?'pending':'error');
  }
  async function ready(){
