@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1324">
+<title>Майстерня Python · Пишемо проєкт · 8 клас</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1324;--ink:#eef8ff;--muted:#b9cada;--line:#426484;--gold:#ffca7d;--mint:#8affd4;--blue:#19334d}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 10% 0%,#344063,transparent 38%),radial-gradient(ellipse at 96% 8%,#483158,transparent 29%),var(--bg);min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.wrap{width:min(970px,100%);margin:auto;padding:12px 14px 45px}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:5px 0 9px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-icon{width:39px;height:39px;display:grid;place-items:center;background:linear-gradient(120deg,#7d56b7,#2ebcb4);border-radius:11px;font-size:22px}
+.brand strong{font-size:17px;display:block}.brand small{font-size:10px;color:#9df0d2;letter-spacing:.1em;font-weight:800}
+.top-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.top-link,.reset-btn{background:#253a55;color:#f6f9ff;border:1px solid #5e7b9a;border-radius:9px;min-height:38px;padding:8px 12px;font-size:12px;font-weight:850}
+.top-link.gold{color:#ffdc98;border-color:#b88a55}
+.reset-btn{border-color:#ba8f67;background:#3c3133;color:#ffe1b5}
+.student{position:sticky;top:0;z-index:30;background:#102238fa;border:1px solid #55738e;padding:10px 12px 9px;border-radius:13px;box-shadow:0 10px 30px #0009;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.student-head{display:flex;justify-content:space-between;gap:7px;margin-bottom:6px;align-items:center}
+.student-head strong{font-size:13px}.student-head small{font-size:10px;color:#ffd58f;font-weight:900}
+.fields{display:grid;grid-template-columns:1.3fr 1.3fr .62fr .62fr;gap:7px}
+.field label{font-size:10px;color:#b7cce0;display:block;margin-bottom:2px}
+.field input,.field select{width:100%;height:33px;border-radius:7px;border:1px solid #6484a2;background:#182c46;color:white;padding:6px 8px;min-width:0;font-size:13px}
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px;color:#c8def0;font-size:12px}
+.headrow b{color:#ffd68c;font-size:16px}
+.bar{height:6px;border-radius:99px;overflow:hidden;background:#384d61}.bar span{height:100%;display:block;width:0;background:linear-gradient(90deg,#74e6bb,#ffc77c);transition:width .3s}
+.sync,.offline{font-size:10px;line-height:1.35;margin-top:5px;color:#afc8db}
+.offline{padding:5px 7px;border:1px solid #425d79;border-radius:7px}
+.offline[data-state="ready"],.offline[data-state="offline"]{color:#b8ffe0;border-color:#64bf9b;background:#17483e}
+.offline[data-state="error"]{color:#ffe2bd;border-color:#bb805b;background:#493529}
+.sync.warn{color:#ffcf92}
+.level-pips{display:flex;gap:5px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.pip{display:grid;place-items:center;min-width:28px;height:28px;border:1px solid #4f6e8c;border-radius:8px;color:#acc0d5;background:#1b2c45;font-weight:900;font-size:11px}
+.pip.current{background:#e9a95b;color:#1c2738;border-color:#ffca7e}.pip.done{background:#246c5c;color:#d7ffef;border-color:#53c2a4}
+.card{background:linear-gradient(150deg,#172a45,#15253c);border:1px solid #466489;border-radius:17px;padding:20px;box-shadow:0 10px 30px #0003}
+.tag{color:#9cefd5;letter-spacing:.085em;font-weight:900;font-size:12px}
+h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 9px;letter-spacing:-.03em}
+.desc{font-size:15px;color:#d4e5f6;margin:0 0 12px}
+.explain{border-left:3px solid #79d3b4;background:#213e4e;border-radius:8px;padding:11px 13px;color:#e6f9f4;font-size:13px;line-height:1.5}
+.explain code,.alg code,.preview code{background:#081b2d;color:#a6ffe0;padding:2px 5px;border-radius:5px;font-weight:800}
+.alg{background:#1a344c;border:1px solid #5a819a;border-radius:12px;margin:12px 0;padding:12px 15px}
+.alg strong{color:#a8f7e1;font-size:14px}.alg ol{padding-left:23px;margin:7px 0 0}.alg li{margin:5px 0;font-size:13px;color:#e0f2fc}
+.preview{background:#172d42;border:1px solid #476987;border-radius:12px;padding:10px 13px;margin:12px 0}
+.preview strong{font-size:13px;color:#ffdc9c}.case{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;margin:5px 0;font-size:12px;color:#d4e3f1}
+.case code{font:700 12px/1.6 ui-monospace,Consolas,monospace;padding:3px 7px}
+.workspace{border:1px solid #5c7396;border-radius:12px;padding:13px;background:#13253a}
+.work-title{color:var(--gold);font-weight:900;font-size:14px;margin-bottom:6px}
+.work-guide{font-size:12px;color:#bed5e9}
+.code{font:700 14px/1.95 ui-monospace,Consolas,monospace;background:#071625;border:1px solid #405b77;color:#d2f3fd;border-radius:10px;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:110px;margin:9px 0}
+.code .kw{color:#ffc97b}.code .slot{display:inline-block;vertical-align:middle;border:2px dashed #d5aa75;border-radius:8px;background:#2e3b52;padding:3px 8px;color:#ffe2ab;min-width:85px;font-size:12px}
+.code .inline{color:#b1ffe1}
+.subtitle{font-weight:850;color:#cde3f2;font-size:12px;margin-top:13px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid #6eb5aa;border-radius:10px;background:#1e5953;color:#edfff8;font:850 13px/1.2 ui-monospace,Consolas,monospace;min-height:44px;padding:10px 12px;white-space:pre-wrap;text-align:left;touch-action:manipulation}
+.chip.picked{background:#645030;border-color:#ffcd86;color:#fff}
+.chip:disabled{opacity:.38;cursor:not-allowed}
+.chip.control{background:#2a4564;border-color:#7c9bbc}
+.assemble{background:#081724;border:1px dashed #66809b;border-radius:10px;padding:9px;min-height:94px}
+.line{display:flex;gap:8px;align-items:center;margin:5px 0}
+.line small{color:#ffda96;width:18px;font-weight:900}
+.line button{flex:1;min-width:0;background:#2b3b56;border-color:#887ea0}
+.placeholder{color:#a9c2d5;font-size:12px;padding:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{border:1px solid #718dae;border-radius:10px;background:#263d59;color:#fff;min-height:44px;padding:10px 13px;font-size:13px;font-weight:850}
+.btn.primary{background:linear-gradient(110deg,#e7a154,#ffda91);border:none;color:#212437;font-weight:950}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.feedback{padding:12px 13px;border-radius:11px;margin-top:12px;font-size:13px;line-height:1.55;border:1px solid #6f97b1;background:#21394c}
+.feedback.good{background:#1d4d3e;border-color:#60caa1;color:#d9ffed}
+.feedback.bad{background:#4a2e34;border-color:#d18480;color:#ffe0dd}
+.testline{border-top:1px solid #ffffff25;padding-top:6px;margin-top:6px;font-size:12px}
+.hidden{display:none!important}
+.finish{background:linear-gradient(140deg,#3e352e,#1b3542);border:1px solid #a88c5b;border-radius:18px;padding:26px;text-align:center}
+.finish .emoji{font-size:60px}.finish h2{font-size:28px;margin:8px 0;color:#ffe1a2}
+.footer{margin-top:18px;font-size:12px;color:#aebfd0;text-align:center}
+@media(max-width:640px){.wrap{padding:8px 9px 36px}.student{padding:8px 9px}.student-head strong{font-size:12px}.fields{grid-template-columns:1fr 1fr;row-gap:4px}.field input,.field select{height:31px}.card{padding:13px}.alg{padding:10px 11px}.alg li{font-size:12px}.workspace{padding:10px}.chip{font-size:12px;min-height:44px}.code{font-size:12px;padding:10px}.top-actions{width:100%}.top-link,.reset-btn{flex:1;text-align:center}.pip{min-width:26px;height:26px}}
+
+/* Зрозумілі результати виконання коду для кожного тестового набору */
+.execution{margin-top:13px;padding:14px;background:#0d2032;border:1px solid #568aa0;border-radius:13px}
+.execution h2{margin:0 0 5px;color:#ffda92;font-size:17px}
+.execution-lead{font-size:12px;color:#caddea;margin:0 0 12px}
+.execution-list{display:grid;gap:10px}
+.execution-item{padding:12px;background:#172e43;border:1px solid #48657d;border-radius:11px}
+.execution-item.pass{border-color:#4f9d89}.execution-item.fail{border-color:#c98080;background:#392b36}
+.execution-heading{font-size:13px;font-weight:900;color:#ffe5b2;margin-bottom:7px}
+.execution-item pre{font:700 12px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0;padding:9px 10px;border:1px solid #3d637a;border-radius:7px;background:#071b2b;color:#ccf5f8}
+.execution-condition{font:700 12px/1.6 ui-monospace,Consolas,monospace;color:#d8e8f5;background:#20394d;padding:4px 7px;border-radius:5px;margin:4px 0}
+.execution-condition b{color:#ffdc92}
+.execution-output{font:700 13px/1.6 ui-monospace,Consolas,monospace;margin:7px 0 5px;padding:9px;background:#071724;border-left:3px solid #78d6ad;border-radius:6px;color:#abffde}
+.execution-item.fail .execution-output{border-color:#f4a19d}
+.execution-verdict{font-size:12px;margin-top:6px;color:#d2e3ef}
+.execution-summary{border-top:1px solid #577a90;color:#d5fceb;margin-top:11px;padding-top:9px;font-size:13px;font-weight:850}
+.execution-branch{font-size:12px;color:#ffdaaa;margin-top:5px}
+@media(max-width:640px){.execution{padding:10px}.execution-item{padding:9px}.execution-item pre,.execution-condition{font-size:11px}}
+
+
+/* Редактор коду з курсором і кнопками вставлення — для телефонів */
+.editor-area{background:#0b1b2d;border:1px solid #5d87a2;border-radius:12px;margin:8px 0 14px;padding:11px}
+.editor-area label{display:block;font-size:13px;color:#ffe09b;font-weight:900;margin-bottom:5px}
+.editor-tip{font-size:12px;color:#c4e3f3;margin:0 0 7px;line-height:1.45}
+.code-editor{width:100%;min-height:168px;max-height:370px;resize:vertical;display:block;border:1px solid #7694b3;border-radius:9px;background:#061525;color:#dbf8ff;padding:11px;white-space:pre;overflow:auto;tab-size:4;outline-offset:2px;font:700 13px/1.75 ui-monospace,Consolas,monospace;caret-color:#ffe28a}
+.code-editor:focus{border-color:#ffd58b;outline:2px solid #e7b45d66}
+.editor-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.editor-buttons button{min-height:41px;border:1px solid #6c8dad;border-radius:9px;background:#284362;color:#ecf7ff;padding:8px 11px;font-size:12px;font-weight:800}
+.editor-buttons button:disabled{opacity:.38;cursor:not-allowed}
+.edit-cursor-note{margin:8px 0 0;color:#bcead9;font-size:12px;line-height:1.4}
+.edit-cursor-note.active{color:#ffdf96}
+@media(max-width:640px){.editor-area{padding:9px}.code-editor{font-size:13px;min-height:160px}.editor-buttons{gap:5px}.editor-buttons button{flex:1;min-width:105px;padding:8px 7px}.editor-tip{font-size:11px}}
+
+
+/* Демонстраційний режим учителя: не зберігає й не надсилає результати */
+.teacher-open{border:1px solid #ba9560;background:#42362c;color:#ffe0a0;border-radius:9px;min-height:38px;padding:8px 12px;font-size:12px;font-weight:900;white-space:nowrap}
+.teacher-active .student .fields{display:none}
+.teacher-active .student{border-color:#d4a85e;background:#302d31f5}
+.teacher-active .student-head strong{color:#ffdea2}
+.teacher-panel{background:linear-gradient(125deg,#493a2d,#223a4a);border:1px solid #c29b64;border-radius:13px;padding:13px;margin:12px 0;color:#fff3df}
+.teacher-panel h2{font-size:17px;color:#ffe0a8;margin:0 0 5px}
+.teacher-panel p{font-size:12px;color:#f0decc;line-height:1.5;margin:0 0 9px}
+.teacher-levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:10px 0}
+.teacher-jump{border:1px solid #8fa9b4;background:#294558;color:#e6f4fd;border-radius:10px;min-height:45px;font-size:12px;font-weight:900;padding:8px 3px}
+.teacher-jump.active{background:#ffcd87;color:#28262b;border-color:#ffe1ae}
+.teacher-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.teacher-tools button{border:1px solid #ae996f;border-radius:9px;padding:9px 12px;min-height:43px;background:#314a58;color:#fff;font-size:12px;font-weight:850}
+.teacher-tools button.primary{background:#ffd18e;color:#25272c;border-color:#ffe0ad}
+.teacher-gate{position:fixed;inset:0;z-index:200;background:#050d18db;display:flex;align-items:center;justify-content:center;padding:18px}
+.teacher-gate .gate-card{width:min(410px,100%);border:1px solid #d2a569;border-radius:18px;padding:24px;background:#1d3046;box-shadow:0 25px 70px #000a}
+.gate-card h2{margin:0 0 8px;color:#ffdc9e;font-size:22px}
+.gate-card p{color:#d5e3f1;font-size:13px;margin:0 0 14px}
+.gate-card label{display:block;font-size:12px;font-weight:850;margin-bottom:6px}
+.gate-card input{width:100%;height:45px;border:1px solid #90a5b6;border-radius:9px;background:#0d1c30;color:white;padding:9px 11px;font-size:16px}
+.gate-actions{display:flex;gap:8px;margin-top:15px}
+.gate-actions button{flex:1;min-height:43px;border-radius:9px;border:1px solid #9baabc;background:#2b435f;color:white;font-size:13px;font-weight:850}
+.gate-actions button.primary{background:#ffcf89;border-color:#ffcf89;color:#202637}
+.teacher-error{font-size:12px;color:#ffd0c6;margin-top:9px;min-height:17px}
+.teacher-note{color:#f6d9a5!important;font-size:11px!important;margin-top:9px!important}
+@media(max-width:640px){.teacher-levels{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.teacher-jump{font-size:11px}.teacher-panel{padding:10px}.teacher-tools button{flex:1;min-width:115px}.teacher-open{flex:1}}
+
+.choice-highlight{display:inline-block;border:1px solid #e3bd75;border-radius:8px;background:#51462e;color:#ffe4a0;padding:2px 8px;vertical-align:middle;font-weight:900}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div class="brand"><div class="brand-icon">🛠️</div><div><small>8 КЛАС · УРОК №24 · ГР2</small><strong>Майстерня Python · Пишемо проєкт</strong></div></div><div class="top-actions"><a class="top-link" href="../">← Перший урок</a><a class="top-link gold" href="../progress/">🏅 Картка гравця</a><button class="teacher-open" type="button" id="teacherOpen">👩‍🏫 Режим учителя</button><button class="reset-btn" type="button" id="reset">↻ Скинути</button></div></header>
+<section class="student">
+ <div class="student-head"><strong>💻 Python · 4 практичні вправи</strong><small>Максимум 12 балів</small></div>
+ <div class="fields">
+  <div class="field"><label for="surname">Прізвище</label><input id="surname" autocomplete="family-name" maxlength="60" placeholder="Прізвище"></div>
+  <div class="field"><label for="firstname">Ім’я</label><input id="firstname" autocomplete="given-name" maxlength="60" placeholder="Ім’я"></div>
+  <div class="field"><label for="klass">Клас</label><select id="klass"><option>8-А</option><option>8-Б</option></select></div>
+  <div class="field"><label for="group">Група</label><select id="group"><option value="">Оберіть</option><option value="1">1</option><option value="2">2</option></select></div>
+ </div>
+ <div class="headrow"><span id="progressLabel">Рівень 1 із 10</span><b id="score">0/12</b></div>
+ <div class="bar"><span id="progressFill"></span></div>
+ <div class="sync" id="syncState">Прогрес зберігається в телефоні</div>
+ <div class="offline" id="offlineState" role="status" aria-live="polite">⏳ Підготовка офлайн-режиму…</div>
+</section>
+
+<section id="teacherPanel" class="teacher-panel hidden" aria-label="Панель учителя">
+ <h2>👩‍🏫 Демонстраційний режим учителя</h2>
+ <p>Вибери будь-який із 4 вправи, продемонструй правильну програму та запусти всі тести. <strong>Прогрес учня не змінюється, оцінки до Google-журналу не надсилаються.</strong></p>
+ <div id="teacherLevels" class="teacher-levels" aria-label="Вибір рівня для демонстрації"></div>
+ <div class="teacher-tools">
+  <button type="button" class="primary" id="teacherSolution">💡 Показати правильний код</button>
+  <button type="button" id="teacherRun">▶ Запустити тести</button>
+  <button type="button" id="teacherExit">✕ Вийти з режиму</button>
+ </div>
+ <p class="teacher-note">Це локальний режим для демонстрацій на уроці. Код доступу зберігається у відкритому коді сторінки, тому не є захищеною авторизацією.</p>
+</section>
+<div class="level-pips" id="pips"></div>
+<section class="card" id="game">
+ <div class="tag" id="levelTag">РІВЕНЬ 1</div>
+ <h1 id="levelTitle">Розгалуження</h1>
+ <p class="desc" id="levelDescription"></p>
+ <div class="explain" id="theory"></div>
+ <div class="alg"><strong>📋 Алгоритм виконання</strong><ol id="steps"></ol></div>
+ <div class="preview"><strong>🧪 Дані для перевірки</strong><div id="examples"></div><small>Тренажер сам підставляє значення змінних. Нічого не потрібно друкувати.</small></div>
+ <div class="workspace"><div class="work-title" id="workTitle"></div>
+ <div class="editor-area" id="editorArea">
+  <label for="codeEditor">✏️ Твоя програма — можна редагувати!</label>
+  <p class="editor-tip">Після помилки <strong>торкнися коду в потрібному місці</strong>. Кнопки нижче вставлятимуть оператори, змінні чи блоки <strong>саме біля курсора</strong>, не стираючи решту програми. Можна також набирати текст клавіатурою.</p>
+  <textarea id="codeEditor" class="code-editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="cursorTip" aria-label="Редактор Python-коду; поставте курсор і скористайтеся кнопками"></textarea>
+  <div class="editor-buttons">
+   <button type="button" id="undoEdit">↶ Скасувати зміну</button>
+   <button type="button" id="eraseEdit">⌫ Слово / виділене</button>
+   <button type="button" id="newLineEdit">↵ Новий рядок</button>
+  </div>
+  <p class="edit-cursor-note" id="cursorTip">Спочатку можеш збирати програму кнопками. Для точкового виправлення натисни всередині коду — з’явиться курсор.</p>
+ </div>
+ <div id="builder"></div>
+</div>
+ <div class="toolbar"><button class="btn primary" id="check">▶ Перевірити програму</button><button class="btn" id="hint">💡 Підказка</button><button class="btn" id="clear">↺ Очистити рівень</button></div>
+ <div class="feedback hidden" id="feedback" aria-live="polite"></div>
+ <section class="execution hidden" id="executionResults" aria-live="polite" aria-label="Результати виконання програми">
+  <h2>🖥️ Результати виконання програми · <span id="executionLevel"></span></h2>
+  <p class="execution-lead">Перевіряємо, яку гілку обирає програма та що виводить команда <code>print()</code> для кожного набору даних.</p>
+  <div class="execution-list" id="executionList"></div>
+ </section>
+ <div class="toolbar"><button class="btn primary" id="next" disabled>Наступний рівень →</button></div>
+</section>
+<section class="finish hidden" id="finish">
+ <div class="emoji">🏆</div><h2>Операцію завершено!</h2><p id="finishText"></p>
+ <div class="toolbar" style="justify-content:center"><a class="btn primary" href="../progress/">🏅 Мої нагороди та журнал місій</a><button class="btn" id="copy">📋 Скопіювати результат</button></div>
+ <p>Ти перевірив(-ла) розгалуження, поєднав(-ла) логічні вирази й зібрав(-ла) власну мініпрограму.</p>
+</section>
+<div id="teacherGate" class="teacher-gate hidden" role="dialog" aria-modal="true" aria-labelledby="teacherGateTitle">
+ <div class="gate-card">
+  <h2 id="teacherGateTitle">🔐 Режим учителя</h2>
+  <p>Уведи код, щоб відкрити демонстрацію всіх рівнів і готових рішень.</p>
+  <label for="teacherCode">Код доступу</label>
+  <input type="password" id="teacherCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Код учителя">
+  <div class="teacher-error" id="teacherError" role="status"></div>
+  <div class="gate-actions"><button id="teacherCancel" type="button">Скасувати</button><button id="teacherUnlock" type="button" class="primary">Відкрити</button></div>
+ </div>
+</div>
+<footer class="footer">ГР2 · Проєкти з розгалуженнями та логічними виразами · навчальний конструктор підмножини Python. Без інтернету прогрес залишається в браузері; після повернення зв’язку результати надсилаються в журнал.</footer>
+</main>
+<script>
+(() => {
+'use strict';
+const KEY='branching-practice8-v1',OUTBOX='branching-practice8-v1-outbox',TIME='branching-practice8-time-v1';
+const ENDPOINT='https://script.google.com/macros/s/AKfycbzvbbCnwgogkdFa8CRKy6lpWtMJU9--KOcLwV3F6MtBQfRRDjtdrpQFXfjeluU2JijC9Q/exec';
+const DATES={'8-А':'2026-11-27','8-Б':'2026-11-30'};
+
+const TEACHER_ACCESS='злий мангуст';
+const TEACHER_SOLUTIONS=["if air >= 75:\n    print(\"Попередження\")\nelse:\n    print(\"Норма\")","if ticket and not banned:\n    print(\"Доступ\")\nelse:\n    print(\"Відмова\")","if temp >= 30:\n    print(\"Спека\")\nelif temp < 10:\n    print(\"Холод\")\nelse:\n    print(\"Комфорт\")","if banned or failed >= 3:\n    print(\"Блок\")\nelif trusted and not alert:\n    print(\"Доступ\")\nelse:\n    print(\"Перевірка\")"];
+
+const levels=[{"title":"Знайди помилку датчика","tag":"ВПРАВА 1/4 · 2 бали","points":2,"desc":"Датчик має показувати «Попередження», якщо air дорівнює 75 або більше. У коді є помилка на границі 75. Виправ її самостійно.","explain":"Знак <code>&gt;=</code> означає «більше або дорівнює». Значення 75 теж має викликати попередження.","steps":["Знайди перший рядок if і порівняй його з правилом.","Виправ знак порівняння, не видаляючи решту коду.","Натисни «Перевірити програму» і переглянь консоль для трьох значень.","Після всіх успішних тестів переходь далі."],"starter":"if air > 75:\n    print(\"Попередження\")\nelse:\n    print(\"Норма\")","words":["air",">=","<=",">","75","if ","else:","print(\"Норма\")"],"tests":[{"vars":{"air":74},"out":"Норма"},{"vars":{"air":75},"out":"Попередження"},{"vars":{"air":76},"out":"Попередження"}],"hint":"Замініть > на >=.","solution":"if air >= 75:\n    print(\"Попередження\")\nelse:\n    print(\"Норма\")","type":"practice"},{"title":"Подвійний захист акаунта","tag":"ВПРАВА 2/4 · 2 бали","points":2,"desc":"Гравець проходить, лише коли має ticket І його акаунт НЕ заблокований (banned). Допиши умову в готовій програмі.","explain":"Потрібні одночасно <code>and</code> та <code>not</code>. Змінні задає тренажер.","steps":["Прочитай, які дві умови повинні виконуватися разом.","Після ticket додай логічні оператори й змінну banned.","Перевір усі варіанти з квитком та блокуванням.","Виправ лише неправильний фрагмент, якщо тест не пройдено."],"starter":"if ticket:\n    print(\"Доступ\")\nelse:\n    print(\"Відмова\")","words":["ticket","and","not","banned","if ","else:","print(\"Доступ\")"],"tests":[{"vars":{"ticket":true,"banned":false},"out":"Доступ"},{"vars":{"ticket":true,"banned":true},"out":"Відмова"},{"vars":{"ticket":false,"banned":false},"out":"Відмова"},{"vars":{"ticket":false,"banned":true},"out":"Відмова"}],"hint":"Умова: ticket and not banned.","solution":"if ticket and not banned:\n    print(\"Доступ\")\nelse:\n    print(\"Відмова\")","type":"practice"},{"title":"Розумний термометр","tag":"ВПРАВА 3/4 · 3 бали","points":3,"desc":"Якщо temp ≥ 30 — «Спека»; якщо temp < 10 — «Холод»; в інших випадках — «Комфорт». Допиши відсутню гілку elif з дією.","explain":"Для трьох результатів потрібне розгалуження <code>if / elif / else</code>. У Python команди <code>print()</code> мають відступ.","steps":["Знайди в коді місце між print(\"Спека\") та else.","Встав два рядки: elif з умовою та print з відступом 4 пробіли.","Перевір, як працює програма для 9, 10, 22, 30, 36.","Виправ синтаксис і логіку, якщо не всі тести пройдено."],"starter":"if temp >= 30:\n    print(\"Спека\")\nelse:\n    print(\"Комфорт\")","words":["elif ","temp","<","10",":","print(\"Холод\")","if ","else:","    "],"tests":[{"vars":{"temp":9},"out":"Холод"},{"vars":{"temp":10},"out":"Комфорт"},{"vars":{"temp":22},"out":"Комфорт"},{"vars":{"temp":30},"out":"Спека"},{"vars":{"temp":36},"out":"Спека"}],"hint":"Перед else додай elif temp < 10: та рядок    print(\"Холод\").","solution":"if temp >= 30:\n    print(\"Спека\")\nelif temp < 10:\n    print(\"Холод\")\nelse:\n    print(\"Комфорт\")","type":"practice"},{"title":"Мій проєкт «Кіберпомічник»","tag":"ПРОЄКТ 4/4 · 5 балів","points":5,"desc":"Напиши власну програму з нуля. Якщо banned = True АБО failed ≥ 3 → «Блок». Інакше, якщо trusted = True І alert = False → «Доступ». Інакше → «Перевірка». Придумай назву й створи власний тест.","explain":"Три варіанти рішення, два складні логічні вирази й самостійне тестування. Застосуй <code>if / elif / else</code>, <code>and</code>, <code>or</code>, <code>not</code>.","steps":["Уведи власну назву проєкту.","Напиши 6 рядків коду: if, print, elif, print, else, print.","Запусти всі автоматичні тести та виправ помилки.","Вигадай додаткові вхідні дані, яких немає серед прикладів; передбач результат і виконай свій тест."],"starter":"","words":["if ","elif ","else:","banned","failed",">=","3","or","trusted","and","not","alert","print(\"Блок\")","print(\"Доступ\")","print(\"Перевірка\")","    "],"tests":[{"vars":{"banned":false,"failed":0,"trusted":true,"alert":false},"out":"Доступ"},{"vars":{"banned":true,"failed":0,"trusted":true,"alert":false},"out":"Блок"},{"vars":{"banned":false,"failed":3,"trusted":true,"alert":false},"out":"Блок"},{"vars":{"banned":false,"failed":2,"trusted":true,"alert":false},"out":"Доступ"},{"vars":{"banned":false,"failed":2,"trusted":false,"alert":false},"out":"Перевірка"},{"vars":{"banned":false,"failed":2,"trusted":true,"alert":true},"out":"Перевірка"},{"vars":{"banned":true,"failed":5,"trusted":false,"alert":true},"out":"Блок"},{"vars":{"banned":false,"failed":0,"trusted":false,"alert":true},"out":"Перевірка"}],"hint":"Перший if: banned or failed >= 3. Далі elif trusted and not alert. Дії: Блок / Доступ / Перевірка.","solution":"if banned or failed >= 3:\n    print(\"Блок\")\nelif trusted and not alert:\n    print(\"Доступ\")\nelse:\n    print(\"Перевірка\")","type":"practice"}];
+const $=id=>document.getElementById(id);
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():'g8-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+function read(key,fallback){try{const x=JSON.parse(localStorage.getItem(key)||'null');return x&&typeof x==='object'?x:fallback}catch{return fallback}}
+const original=read(KEY,{});
+function fresh(){return {step:0,parts:{},surname:'',firstname:'',klass:'8-А',group:'',firstTry:0,misses:0,levelMisses:0,checks:0,sessionId:uid()}}
+let state=Object.assign(fresh(),original);
+state.step=Math.min(4,Math.max(0,Math.trunc(Number(state.step)||0)));
+state.parts=state.parts&&typeof state.parts==='object'?state.parts:{};
+if(!['8-А','8-Б'].includes(state.klass))state.klass='8-А';
+if(!['1','2'].includes(String(state.group)))state.group='';
+let teacherMode=false,studentSnapshot=null,studentPassedSnapshot=false;
+const store=()=>{if(teacherMode)return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+let outbox=read(OUTBOX,[]);if(!Array.isArray(outbox))outbox=[];
+const storeQueue=()=>{try{localStorage.setItem(OUTBOX,JSON.stringify(outbox))}catch{}};
+let passed=false,sending=false,remoteText='';
+function entry(){
+ const id=String(state.step),type=levels[state.step]?.type;
+ if(!state.parts[id])state.parts[id]=type==='practice'?{manual:true,draft:levels[state.step].starter,caret:0}:type==='choice'?{value:null}:type==='order'?{blocks:[]}:type==='tags'?{tokens:[]}:{focus:'if',conditions:{if:[],elif:[]},actions:{if:null,elif:null,else:null}};
+ return state.parts[id];
+}
+function chip(label,action,value,cls='',disabled=false){return '<button type="button" class="chip '+cls+'" data-action="'+escapeHTML(action)+'" data-value="'+escapeHTML(value)+'" '+(disabled?'disabled':'')+'>'+escapeHTML(label)+'</button>'}
+function niceBlock(s){return s.startsWith('    ')?'↳  '+s.trim():s}
+function code(line){return '<div class="code">'+line+'</div>'}
+function renderPractice(l,b){
+ return '<div class="work-title">✏️ Пишемо Python самостійно</div>'+
+ '<div class="work-guide">Вставляй оператори, змінні та команди кнопками або набирай на клавіатурі. Кнопки вставляють текст у місце курсора, а не збирають програму замість тебе.</div>'+
+ '<div class="subtitle">Швидкі фрагменти для телефона:</div><div class="chips">'+
+ l.words.map(w=>chip(w,'snippet',w)).join('')+'</div>';
+}
+function renderChoice(l,b){
+ // Готовий шаблон із підсвіченим полем. Жодного курсора для простих рівнів.
+ const oldExpression=typeof b.draft==='string'?repairMisplacedCondition(b.draft).split('\n')[0].match(/^\s*if\s+(.+):\s*$/)?.[1]:null;
+ const selected=b.value|| (l.options.includes(oldExpression)?oldExpression:null);
+ const slot=selected?'<span class="choice-highlight">'+escapeHTML(selected)+'</span>':'<span class="slot">Натисни варіант умови ↓</span>';
+ const view='<span class="kw">if</span> '+slot+':\n    print("'+escapeHTML(l.yes)+'")\n<span class="kw">else:</span>\n    print("'+escapeHTML(l.no)+'")';
+ return '<div class="work-title">✏️ Доповни готову програму</div>'+code(view)+
+ '<div class="subtitle">Натисни правильну умову — вона сама з’явиться у підсвіченому полі:</div>'+
+ '<div class="chips">'+l.options.map(x=>chip(x,'choice',x,selected===x?'picked':'')).join('')+'</div>';
+}
+function renderTags(l,b){
+ const view='<span class="kw">if</span> '+(b.tokens.length?escapeHTML(b.tokens.join(' ')):'<span class="slot">Склади вираз ↓</span>')+':\n    print("'+escapeHTML(l.yes)+'")\n<span class="kw">else:</span>\n    print("'+escapeHTML(l.no)+'")';
+ return '<div class="work-title">🧩 Конструктор логічного виразу</div><div class="subtitle">Натискай теги зліва направо або постав курсор у коді й встав потрібний тег:</div><div class="chips">'+l.tokens.map(x=>chip(x,'token',x)).join('')+'</div><div class="chips" style="margin-top:9px">'+chip('⌫ Останній тег','undo','', 'control')+chip('Очистити вираз','clearTokens','','control')+'</div>';
+}
+function renderOrder(l,b){
+ const selections=b.manual?new Set():new Set(b.blocks);
+ return '<div class="work-title">🧱 Склади програму з блоків</div>'+
+ '<div class="work-guide">↳ означає 4 пробіли перед print. До встановлення курсора блоки додаються в кінець програми, а після — саме у вибране місце в редакторі. Неправильний рядок можна виділити й замінити, не починаючи заново.</div>'+
+ '<div class="subtitle">Доступні блоки (є зайві):</div><div class="chips">'+l.blocks.map(x=>chip(niceBlock(x[1]),'add',x[0],selections.has(x[0])?'picked':'',selections.has(x[0]))).join('')+'</div>';
+}
+function renderProgram(l,b){
+ const first=b.conditions.if.join(' '),second=b.conditions.elif.join(' ');
+ const act=name=>b.actions[name]?escapeHTML(b.actions[name]):'<span class="slot">Обери дію ↓</span>';
+ const view='<span class="kw">if</span> '+(first?escapeHTML(first):'<span class="slot">Умова if</span>')+':\n    print("'+act('if')+'")\n<span class="kw">elif</span> '+(second?escapeHTML(second):'<span class="slot">Умова elif</span>')+':\n    print("'+act('elif')+'")\n<span class="kw">else:</span>\n    print("'+act('else')+'")';
+ const tab=['if','elif'].map(which=>chip('Умова '+which,'focus',which,b.focus===which?'picked':'' )).join('');
+ return '<div class="work-title">🚀 Збери мініпрограму з двох умов і трьох дій</div>'+
+ '<div class="subtitle">1. Обери, яку умову зараз складаєш:</div><div class="chips">'+tab+'</div>'+
+ '<div class="subtitle">2. Теги для умови <strong>'+b.focus+'</strong>:</div><div class="chips">'+l.tokens.map(x=>chip(x,'token',x)).join('')+'</div>'+
+ '<div class="chips" style="margin-top:9px">'+chip('⌫ Останній тег','undo','','control')+chip('Очистити цю умову','clearTokens','','control')+'</div>'+
+ '<div class="subtitle">3. Дія, якщо спрацює if:</div><div class="chips">'+l.actions.map(x=>chip('print("'+x+'")','action-if',x,b.actions.if===x?'picked':'')).join('')+'</div>'+
+ '<div class="subtitle">4. Дія, якщо спрацює elif:</div><div class="chips">'+l.actions.map(x=>chip('print("'+x+'")','action-elif',x,b.actions.elif===x?'picked':'')).join('')+'</div>'+
+ '<div class="subtitle">5. Дія для else:</div><div class="chips">'+l.actions.map(x=>chip('print("'+x+'")','action-else',x,b.actions.else===x?'picked':'')).join('')+'</div>';
+}
+function updateSync(){
+ if(teacherMode){$('syncState').textContent='👩‍🏫 Демонстрація: прогрес не записується та не надсилається в журнал.';$('syncState').classList.remove('warn');return;}
+ $('syncState').textContent=!navigator.onLine?'📴 Без інтернету · прогрес у телефоні · записів у черзі: '+outbox.length:
+ sending?'Надсилаємо результати…':outbox.length?'Ненадісланих записів: '+outbox.length:remoteText||'Прогрес зберігається на телефоні; результати надсилаються після завдання.';
+ $('syncState').classList.toggle('warn',!navigator.onLine||outbox.length>0);
+}
+function paint(){
+ const done=state.step===4;
+ $('surname').value=state.surname;$('firstname').value=state.firstname;$('klass').value=state.klass;$('group').value=state.group;
+ const points=levels.slice(0,state.step).reduce((a,x)=>a+x.points,0);
+ $('score').textContent=teacherMode?'ДЕМО':points+'/12';
+ $('progressLabel').textContent=teacherMode?'👩‍🏫 Перегляд рівня '+(state.step+1)+' із 4':done?'Усі 4 вправи завершено':'Рівень '+(state.step+1)+' з 4';
+ if(teacherMode){$('teacherLevels').innerHTML=levels.map((l,i)=>'<button type="button" class="teacher-jump '+(i===state.step?'active':'')+'" data-level="'+i+'" aria-pressed="'+(i===state.step)+'">'+(i+1)+'. '+escapeHTML(l.title)+'</button>').join('');}
+ $('progressFill').style.width=(state.step*25)+'%';
+ $('pips').innerHTML=levels.map((x,i)=>'<div class="pip '+(i<state.step?'done':i===state.step?'current':'')+'">'+(i<state.step?'✓':i+1)+'</div>').join('');
+ $('game').classList.toggle('hidden',done);$('finish').classList.toggle('hidden',!done);
+ if(done){$('finishText').innerHTML='Пройдено <strong>10 із 4 вправи</strong> · <strong>12/12 балів</strong> · з першої спроби: '+state.firstTry+'/10 · помилкових перевірок: '+state.misses+'.';updateSync();return}
+ const l=levels[state.step],b=entry();
+ $('levelTag').textContent=l.tag+' · '+l.points+' б.';
+ $('levelTitle').textContent=l.title;$('levelDescription').textContent=l.desc;
+ $('theory').innerHTML=l.theory;$('steps').innerHTML=l.steps.map(x=>'<li>'+x+'</li>').join('');
+ $('examples').innerHTML=l.tests.map((t,i)=>'<div class="case"><b>'+(i+1)+'.</b><code>'+escapeHTML(Object.entries(t.vars).map(([k,v])=>k+' = '+(v===true?'True':v===false?'False':v)).join(', '))+'</code>→ <span>'+escapeHTML(t.out)+'</span></div>').join('');
+ $('workTitle').textContent=l.type==='program'?'Фінальна мініпрограма':l.type==='order'?'Порядок команд':'Логічна умова';
+ $('builder').innerHTML=l.type==='practice'?renderPractice(l,b):l.type==='choice'?renderChoice(l,b):l.type==='tags'?renderTags(l,b):l.type==='order'?renderOrder(l,b):renderProgram(l,b);
+ $('editorArea').classList.toggle('hidden',l.type==='choice');
+ if(typeof b.draft==='string'){const fixed=repairMisplacedCondition(b.draft);if(fixed!==b.draft){b.draft=fixed;store();}}
+ $('codeEditor').value=sourceFor(l,b);
+ $('cursorTip').textContent=b.manual?'✏️ Редагування: натискай кнопки нижче, щоб вставляти їх біля курсора.':'Торкнися коду, щоб поставити курсор і виправити тільки потрібне місце.';
+ $('cursorTip').classList.toggle('active',!!b.manual);
+ $('feedback').className='feedback hidden';$('feedback').innerHTML='';
+ $('executionResults').classList.add('hidden');$('executionList').innerHTML='';
+ $('next').disabled=!passed;
+ $('next').textContent=state.step===9?'Завершити проєкт ✓':'Наступна вправа →';
+ updateSync();
+}
+function changed(){passed=false;store();paint()}
+/* Редагування у потрібному місці коду з підтримкою курсора та undo.
+   Кнопки конструктора до натискання в редакторі працюють як раніше;
+   після — вставляють текст у позицію курсора, не знищуючи решту програми. */
+const editHistory=new Map();
+function historyFor(){
+ const key=String(state.step);
+ if(!editHistory.has(key))editHistory.set(key,[]);
+ return editHistory.get(key);
+}
+function rememberCode(source){
+ const history=historyFor();
+ if(history[history.length-1]!==source)history.push(source);
+ if(history.length>40)history.shift();
+ $('undoEdit').disabled=false;
+}
+function activateEditor(){
+ const b=entry();
+ if(!b.manual){
+  b.manual=true;
+  if(typeof b.draft!=='string')b.draft=$('codeEditor').value;
+  store();
+ }
+ $('cursorTip').textContent='✏️ Курсор активний: усі кнопки конструктора вставляють у вибране місце.';
+ $('cursorTip').classList.add('active');
+}
+function saveEditorChange(value,caret){
+ const b=entry();b.manual=true;b.draft=value;
+ b.caret=Number.isInteger(caret)?caret:0;
+ store();
+ passed=false;$('next').disabled=true;
+ const feedback=$('feedback');
+ feedback.className='feedback';
+ feedback.innerHTML='✏️ Код змінено. Перевір його ще раз, щоб побачити нові результати виконання.';
+ if(!$('executionResults').className.includes('hidden')){
+  $('executionResults').classList.add('hidden');
+ }
+}
+function caretPosition(){
+ const ed=$('codeEditor'),b=entry();
+ const start=Number.isInteger(ed.selectionStart)?ed.selectionStart:b.caret||0;
+ const end=Number.isInteger(ed.selectionEnd)?ed.selectionEnd:start;
+ return {start:Math.max(0,Math.min(ed.value.length,start)),end:Math.max(0,Math.min(ed.value.length,end))};
+}
+function applyEdit(next,pos,record=true){
+ const ed=$('codeEditor');
+ if(record)rememberCode(ed.value);
+ ed.value=next;
+ const newPos=Math.max(0,Math.min(next.length,pos));
+ ed.setSelectionRange(newPos,newPos);
+ saveEditorChange(next,newPos);
+ ed.focus({preventScroll:true});
+}
+// Кнопки на рівнях 1–5 і 8 — це ПОВНІ умови, а не окремі слова.
+// Тому натискання замінює вираз між if та :, не додає текст після двокрапки.
+function replaceChoiceCondition(expression){
+ const ed=$('codeEditor');
+ activateEditor();
+ const original=repairMisplacedCondition(ed.value);
+ const nextLine=original.indexOf('\n');
+ const first=nextLine===-1?original:original.slice(0,nextLine);
+ const suffix=nextLine===-1?'':original.slice(nextLine);
+ const match=/^(\s*)if\b/.exec(first);
+ if(!match){insertText(expression,'token');return;}
+ const replacement=match[1]+'if '+String(expression).trim()+':';
+ applyEdit(replacement+suffix,replacement.length);
+ $('cursorTip').textContent='✅ Умову if замінено правильно — перед двокрапкою. Натисни «Перевірити програму».';
+}
+function insertText(text,kind='token'){
+ const ed=$('codeEditor');
+ activateEditor();
+ const {start,end}=caretPosition(),original=ed.value;
+ let token=text;
+ const head=original.slice(0,start),tail=original.slice(end);
+ if(kind==='token'){
+  const previous=head.slice(-1),next=tail.slice(0,1);
+  const lead=/[\s(]/.test(previous)||!previous||token===')'||token==='('?false:true;
+  const trail=/[\s)]/.test(next)||!next||token==='('?false:token===')'?false:true;
+  if(lead)token=' '+token;
+  if(trail)token+=' ';
+ }
+ if(kind==='block'){
+  // Цілий блок вставляється як рядок у місці курсора.
+  // Розміщення всередині рядка автоматично переносить блок на новий рядок.
+  const startLine=head.lastIndexOf('\n')+1;
+  const beforeCurrent=head.slice(startLine);
+  const afterCurrent=tail.split('\n')[0];
+  if(beforeCurrent.trim())token='\n'+token;
+  else if(beforeCurrent.length)token=token.slice(Math.min(beforeCurrent.length,token.match(/^ */)?.[0].length||0));
+  if(afterCurrent.trim())token+='\n';
+  else if(tail&&tail[0]!=='\n'&&tail.trim())token+='\n';
+  // Наприкінці коду не додаємо зайвий перенос: перевіряльник очікує рівно 4 або 6 рядків.
+ }
+ applyEdit(head+token+tail,start+token.length);
+}
+function insertAction(value){
+ const ed=$('codeEditor');activateEditor();
+ const raw=ed.value,{start}=caretPosition();
+ const lineStart=raw.lastIndexOf('\n',start-1)+1;
+ const lineEndRaw=raw.indexOf('\n',start),lineEnd=lineEndRaw<0?raw.length:lineEndRaw;
+ const line=raw.slice(lineStart,lineEnd);
+ const match=/print\(\s*(["'])(.*?)\1\s*\)/.exec(line);
+ if(match){
+  // Коли курсор стоїть у рядку print, змінюємо лише текст виведення.
+  const quoteAt=lineStart+match.index+match[0].indexOf(match[1])+1;
+  const quoteEnd=quoteAt+match[2].length;
+  applyEdit(raw.slice(0,quoteAt)+value+raw.slice(quoteEnd),quoteAt+value.length);
+ }else{
+  insertText('    print("'+value+'")','block');
+ }
+}
+function removeNearCursor(){
+ const ed=$('codeEditor');activateEditor();
+ let {start,end}=caretPosition();
+ if(start===end){
+  if(!start)return;
+  const before=ed.value.slice(0,start),last=before.slice(-1);
+  if(last==='\n')start--;
+  else if(/\s/.test(last)){while(start>0&&/[ \t]/.test(ed.value[start-1]))start--}
+  else if(/[\w\u0400-\u04ff]/.test(last)){while(start>0&&/[\w\u0400-\u04ff]/.test(ed.value[start-1]))start--}
+  else start--;
+ }
+ applyEdit(ed.value.slice(0,start)+ed.value.slice(end),start);
+}
+function clearLineCondition(){
+ const ed=$('codeEditor');activateEditor();
+ const {start}=caretPosition(),raw=ed.value;
+ const begin=raw.lastIndexOf('\n',start-1)+1,endPosition=raw.indexOf('\n',start);
+ const end=endPosition===-1?raw.length:endPosition;
+ const line=raw.slice(begin,end),match=/^(\s*(?:if|elif)\s+)(.*?)(:\s*)$/.exec(line);
+ if(!match){$('cursorTip').textContent='Постав курсор у рядку if або elif, щоб очистити лише його умову.';return}
+ const newer=raw.slice(0,begin)+match[1]+match[3]+raw.slice(end);
+ applyEdit(newer,begin+match[1].length);
+}
+function undoManual(){
+ const history=historyFor();
+ if(history.length){
+  const previous=history.pop();
+  applyEdit(previous,Math.min(previous.length,entry().caret||previous.length),false);
+  $('undoEdit').disabled=history.length===0;
+ }
+}
+$('codeEditor').addEventListener('focus',activateEditor);
+$('codeEditor').addEventListener('click',()=>{const b=entry();b.caret=$('codeEditor').selectionStart;store()});
+$('codeEditor').addEventListener('keyup',()=>{const b=entry();b.caret=$('codeEditor').selectionStart;store()});
+$('codeEditor').addEventListener('input',e=>{
+ const previous=sourceFor(levels[state.step],entry());
+ if(previous!==e.target.value)rememberCode(previous);
+ saveEditorChange(e.target.value,e.target.selectionStart);
+});
+$('codeEditor').addEventListener('keydown',e=>{
+ if(e.key==='Tab'){e.preventDefault();insertText('    ','raw')}
+});
+$('undoEdit').onclick=undoManual;
+$('eraseEdit').onclick=removeNearCursor;
+$('newLineEdit').onclick=()=>{
+ const ed=$('codeEditor'),{start}=caretPosition(),line=ed.value.slice(ed.value.lastIndexOf('\n',start-1)+1,start);
+ const leading=line.match(/^\s*/)?.[0]||'';
+ insertText('\n'+(line.trim().endsWith(':')?'    ':leading),'raw');
+};
+
+$('builder').addEventListener('click',e=>{
+ const btn=e.target.closest('button[data-action]');if(!btn||!$('builder').contains(btn))return;
+ const l=levels[state.step],b=entry(),action=btn.dataset.action,value=btn.dataset.value;
+ // На рівнях із готовим кодом кнопки одразу заповнюють підсвічене поле.
+ // Навіть стара чернетка з курсором не має впливати на ці кнопки.
+ if(l.type==='choice' && action==='choice'){
+  const previous=sourceFor(l,b);
+  b.value=value;b.manual=false;delete b.draft;
+  if(previous!==sourceFor(l,b))rememberCode(previous);
+  changed();
+  return;
+ }
+ if(b.manual){
+  if(action==='focus'){
+   b.focus=value;store();
+   const ed=$('codeEditor'),raw=ed.value,pattern=new RegExp('(?:^|\\n)'+value+'\\s*');
+   const match=pattern.exec(raw),pos=match?match.index+match[0].length:ed.selectionStart;
+   ed.focus({preventScroll:true});ed.setSelectionRange(pos,pos);
+   b.caret=pos;store();
+   $('cursorTip').textContent='Умова '+value+': тепер вставляй теги у встановлене місце.';
+   return;
+  }
+  if(action==='snippet')insertText(value,'raw');
+  else if(action==='choice')replaceChoiceCondition(value);
+  else if(action==='token')insertText(value);
+  else if(action==='add'){const block=l.blocks.find(x=>x[0]===value);if(block)insertText(block[1],'block')}
+  else if(action==='undo')undoManual();
+  else if(action==='clearTokens')clearLineCondition();
+  else if(action.startsWith('action-'))insertAction(value);
+  return;
+ }
+ const before=sourceFor(l,b);
+ if(action==='choice')b.value=value;
+ else if(action==='add'){if(b.blocks.length<(l.blocks.length===8?6:4)&&!b.blocks.includes(value))b.blocks.push(value)}
+ else if(action==='remove')b.blocks=b.blocks.filter(x=>x!==value);
+ else if(action==='focus')b.focus=value;
+ else if(action==='token'){const list=l.type==='program'?b.conditions[b.focus]:b.tokens;if(list.length<24)list.push(value)}
+ else if(action==='undo'){const list=l.type==='program'?b.conditions[b.focus]:b.tokens;list.pop()}
+ else if(action==='clearTokens'){if(l.type==='program')b.conditions[b.focus]=[];else b.tokens=[]}
+ else if(action.startsWith('action-'))b.actions[action.slice(7)]=value;
+ if(before!==sourceFor(l,b))rememberCode(before);
+ changed();
+});
+function tokenize(source){let pos=0,t=[],re=/\s*(>=|<=|==|!=|[><()]|\b(?:and|or|not|True|False)\b|[A-Za-z_][A-Za-z0-9_]*|[0-9]+)\s*/gy;while(pos<source.length){re.lastIndex=pos;const m=re.exec(source);if(!m)throw Error('Незрозумілий символ у логічному виразі біля: «'+source.slice(pos,pos+12)+'»');t.push(m[1]);pos=re.lastIndex}return t}
+function evaluate(source,env){
+ const t=tokenize(source),allowed=new Set(Object.keys(env));let p=0;
+ const peek=()=>t[p],eat=x=>{if(peek()===x){p++;return true}return false};
+ function atom(){if(eat('(')){let v=or();if(!eat(')'))throw Error('Забув(-ла) закривальну дужку )');return v}
+  const x=t[p++];if(x===undefined)throw Error('Умова не завершена');if(x==='True')return true;if(x==='False')return false;
+  if(/^\d+$/.test(x))return Number(x);if(/^[A-Za-z_]\w*$/.test(x)&&allowed.has(x))return env[x];throw Error('Невідома змінна: '+x)
+ }
+ function compare(){let a=atom(),op=peek();if(['>','<','>=','<=','==','!='].includes(op)){p++;let b=atom();if(op==='>')return a>b;if(op==='<')return a<b;if(op==='>=')return a>=b;if(op==='<=')return a<=b;if(op==='==')return a===b;if(op==='!=')return a!==b}return a}
+ function not(){return eat('not')?!Boolean(not()):compare()}
+ function and(){let v=not();while(eat('and')){let b=not();v=Boolean(v)&&Boolean(b)}return v}
+ function or(){let v=and();while(eat('or')){let b=and();v=Boolean(v)||Boolean(b)}return v}
+ const result=or();if(p<t.length)throw Error('Зайвий тег: '+t[p]);return Boolean(result);
+}
+function compile(source){
+ const rows=source.replace(/\r/g,'').split('\n');if(rows.length!==4&&rows.length!==6)throw Error('Програма має містити 4 або 6 рядків з if, print, elif, else.');
+ const start=rows[0].match(/^if\s+(.+):\s*$/);if(!start)throw Error('Перший рядок повинен починатися з if і закінчуватися двокрапкою.');
+ const printer=s=>{const match=s.match(/^(    )print\(\s*(["'])(.*?)\2\s*\)\s*$/);if(!match)throw Error('Команді print потрібні рівно 4 пробіли відступу.');return match[3]};
+ const first={condition:start[1].trim(),out:printer(rows[1])};
+ if(rows.length===4){if(!/^else:\s*$/.test(rows[2]))throw Error('Третій рядок має бути else:');return{branches:[first],fallback:printer(rows[3])}}
+ const elif=rows[2].match(/^elif\s+(.+):\s*$/);
+ if(!elif)throw Error('Третій рядок має бути elif <умова>:');
+ if(!/^else:\s*$/.test(rows[4]))throw Error('П’ятий рядок має бути else:');
+ return{branches:[first,{condition:elif[1].trim(),out:printer(rows[3])}],fallback:printer(rows[5])};
+}
+function traceProgram(program,vars){
+ const conditions=[];
+ for(let i=0;i<program.branches.length;i++){
+  const branch=program.branches[i],kind=i===0?'if':'elif';
+  const matched=evaluate(branch.condition,vars);
+  conditions.push({kind,expression:branch.condition,matched});
+  if(matched)return {out:branch.out,branch:kind,conditions};
+ }
+ return {out:program.fallback,branch:'else',conditions};
+}
+function outputFor(program,vars){return traceProgram(program,vars).out}
+function formatInputs(vars){
+ return Object.entries(vars).map(([k,v])=>k+' = '+(v===true?'True':v===false?'False':v)).join(', ');
+}
+function showExecution(rows,error){
+ const panel=$('executionResults'),list=$('executionList');
+ $('executionLevel').textContent=String(state.step+1);
+ panel.classList.remove('hidden');
+ list.innerHTML=rows.map((row,i)=>{
+  const checked=row.ok;
+  const conds=row.trace.conditions.map(c=>'<div class="execution-condition"><b>'+c.kind+'</b> '+escapeHTML(c.expression)+' → '+(c.matched?'True':'False')+'</div>').join('');
+  return '<article class="execution-item '+(checked?'pass':'fail')+'">'+
+   '<div class="execution-heading">Тест '+(i+1)+' · '+(checked?'✅ Правильно':'❌ Результат не збігається')+'</div>'+
+   '<pre>Вхідні дані:\n'+escapeHTML(formatInputs(row.testcase.vars))+'</pre>'+
+   conds+'<div class="execution-branch">Виконана гілка: <strong>'+row.trace.branch+'</strong></div>'+
+   '<div class="execution-output">Консоль → '+escapeHTML(row.trace.out)+'</div>'+
+   '<div class="execution-verdict">Очікувалося: <strong>'+escapeHTML(row.testcase.out)+'</strong></div>'+
+   '</article>';
+ }).join('')+(error?'<div class="execution-item fail">⚠️ Програму не вдалося виконати до кінця: '+escapeHTML(error)+'</div>':'')+
+ (rows.length?'<div class="execution-summary">Підсумок: '+rows.filter(r=>r.ok).length+' із '+rows.length+' виконаних тестів дали очікуваний результат.</div>':'');
+}
+
+function generatedSource(l,b){
+ if(l.type==='choice')return 'if '+(b.value||'')+':\n    print("'+l.yes+'")\nelse:\n    print("'+l.no+'")';
+ if(l.type==='tags')return 'if '+b.tokens.join(' ')+':\n    print("'+l.yes+'")\nelse:\n    print("'+l.no+'")';
+ if(l.type==='order')return b.blocks.map(id=>l.blocks.find(x=>x[0]===id)?.[1]||'').join('\n');
+ return 'if '+b.conditions.if.join(' ')+':\n    print("'+(b.actions.if||'')+'")\nelif '+b.conditions.elif.join(' ')+':\n    print("'+(b.actions.elif||'')+'")\nelse:\n    print("'+(b.actions.else||'')+'")';
+}
+// Виправляємо старі чернетки, де кнопка раніше вставляла умову ПІСЛЯ двокрапки.
+function repairMisplacedCondition(raw){
+ return String(raw).replace(/^([ \t]*(?:if|elif))[ \t]*:[ \t]*([^\r\n]+)$/gm,(line,keyword,expression)=>{
+  const expr=expression.trim().replace(/:\s*$/,'').trim();
+  return expr?keyword+' '+expr+':':line;
+ });
+}
+function sourceFor(l,b){return typeof b.draft==='string'?repairMisplacedCondition(b.draft):generatedSource(l,b)}
+function check(){
+ const l=levels[state.step],b=entry(),el=$('feedback');state.checks++;store();
+ let program;try{
+  if(!b.manual){
+   if(l.type==='choice'&&!b.value)throw Error('Спочатку обери умову кнопкою.');
+   if(l.type==='tags'&&!b.tokens.length)throw Error('Склади вираз з тегів.');
+   if(l.type==='order'&&b.blocks.length!==(l.blocks.length===8?6:4))throw Error('Збери всі рядки програми в правильному порядку.');
+   if(l.type==='program'&&(!b.conditions.if.length||!b.conditions.elif.length||!b.actions.if||!b.actions.elif||!b.actions.else))throw Error('Склади обидві умови й обери три дії.');
+  }
+  program=compile(sourceFor(l,b));
+ }catch(e){state.misses++;state.levelMisses++;store();passed=false;$('next').disabled=true;el.className='feedback bad';el.textContent='⚠️ '+e.message;showExecution([],'Не вдалося запустити код: '+e.message);return}
+ const rows=[];let fail='';
+ for(const testcase of l.tests){
+  try{
+   const trace=traceProgram(program,testcase.vars);
+   rows.push({testcase,trace,ok:trace.out===testcase.out});
+  }catch(e){fail=e.message;break}
+ }
+ showExecution(rows,fail);
+ if(fail||rows.some(x=>!x.ok)){
+  state.misses++;state.levelMisses++;store();passed=false;$('next').disabled=true;el.className='feedback bad';
+  el.innerHTML='<strong>❌ Програму виконано, але не всі результати правильні.</strong> Подивися нижче, яку гілку обрала програма та що вона надрукувала.';
+  return;
+ }
+ passed=true;$('next').disabled=false;el.className='feedback good';
+ el.innerHTML='<strong>✅ Усі '+rows.length+' тести пройдено!</strong> Нижче — результати запуску програми для кожного набору даних.';
+}
+$('check').onclick=check;
+$('hint').onclick=()=>{const l=levels[state.step];const box=$('feedback');box.className='feedback';box.innerHTML='<strong>💡 Підказка:</strong> '+escapeHTML(l.hint)};
+$('clear').onclick=()=>{delete state.parts[String(state.step)];passed=false;store();paint()};
+$('surname').oninput=e=>{state.surname=e.target.value;store()};
+$('firstname').oninput=e=>{state.firstname=e.target.value;store()};
+$('klass').onchange=e=>{state.klass=e.target.value;store()};
+$('group').onchange=e=>{state.group=e.target.value;store()};
+const validName=v=>/^[\p{L}][\p{L}’' -]{1,59}$/u.test(String(v||'').trim());
+function validStudent(){
+ if(teacherMode)return true;
+ if(!validName(state.surname)){$('surname').focus();$('syncState').textContent='Введи своє прізвище (щонайменше дві літери).';return false}
+ if(!validName(state.firstname)){$('firstname').focus();$('syncState').textContent='Введи своє ім’я (щонайменше дві літери).';return false}
+ if(!['1','2'].includes(String(state.group))){$('group').focus();$('syncState').textContent='Обери групу 1 або 2.';return false}
+ return true;
+}
+function enqueue(l,index){
+ if(teacherMode)return;
+ const n=index+1;
+ const event={apiVersion:1,eventId:state.sessionId+'-level-'+n,sessionId:state.sessionId,
+  klass:state.klass,group:state.group,surname:state.surname.trim(),firstname:state.firstname.trim(),
+  lessonDate:DATES[state.klass],lessonId:'24',gameTitle:'Майстерня Python · Практичні вправи',
+  taskNo:'Практична вправа '+n+' · '+l.title,progress:n,maxProgress:4,
+  score:l.points,maxScore:l.points,firstTry:state.firstTry,
+  questionMisses:state.levelMisses,totalMisses:state.misses};
+ if(!outbox.some(x=>x.eventId===event.eventId))outbox.push(event);
+ storeQueue();
+}
+async function sendPending(){
+ if(teacherMode)return;
+ if(sending||!outbox.length||!navigator.onLine){updateSync();return}
+ sending=true;updateSync();
+ try{
+  while(outbox.length){
+   const item=outbox[0];
+   // no-cors не може підтвердити фактичний запис у таблицю.
+   await fetch(ENDPOINT,{method:'POST',mode:'no-cors',cache:'no-store',
+    headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(item)});
+   outbox.shift();storeQueue();
+  }
+  remoteText='Запити надіслано; запис у журналі перевіряє вчитель.';
+ }catch(e){remoteText='Інтернет недоступний. Записи залишилися у телефоні.'}
+ finally{sending=false;updateSync()}
+}
+$('next').onclick=()=>{
+ if(!passed)return;
+ if(teacherMode){state.step=Math.min(3,state.step+1);passed=false;paint();window.scrollTo({top:0,behavior:'smooth'});return;}
+ if(!validStudent())return;
+ const index=state.step,l=levels[index];
+ if(state.levelMisses===0)state.firstTry++;
+ enqueue(l,index);state.levelMisses=0;state.step++;passed=false;store();paint();sendPending();window.scrollTo({top:0,behavior:'smooth'});
+};
+$('reset').onclick=()=>{
+ if(teacherMode){state=fresh();state.surname='Вчитель';state.firstname='Демо';state.group='1';passed=false;editHistory.clear();paint();return;}
+ if(!confirm('Скинути всі 4 вправи і почати нову спробу? Уже відправлені рядки залишаться в журналі.'))return;
+ const person={surname:state.surname,firstname:state.firstname,klass:state.klass,group:state.group};
+ state=Object.assign(fresh(),person);passed=false;store();paint();window.scrollTo(0,0);
+};
+$('copy').onclick=async()=>{
+ const t='Операція «Розгалуження» · 8 клас\n'+state.surname+' '+state.firstname+' · '+state.klass+' · група '+state.group+'\n10/4 вправи · 12/12 балів\nЗ першої спроби: '+state.firstTry+'/10\nПомилкових перевірок: '+state.misses;
+ try{await navigator.clipboard.writeText(t);$('copy').textContent='✓ Скопійовано'}catch{prompt('Скопіюй результат:',t)}
+};
+
+function dismissTeacherGate(){
+ $('teacherGate').classList.add('hidden');
+ $('teacherCode').value='';
+ $('teacherError').textContent='';
+ $('teacherOpen').focus();
+}
+function enterTeacherMode(){
+ studentSnapshot=state;
+ studentPassedSnapshot=passed;
+ teacherMode=true;
+ state=fresh();
+ state.surname='Вчитель';state.firstname='Демо';state.klass=studentSnapshot.klass;state.group='1';
+ passed=false;
+ editHistory.clear();
+ document.body.classList.add('teacher-active');
+ $('teacherPanel').classList.remove('hidden');
+ $('teacherOpen').textContent='👩‍🏫 Режим увімкнено';
+ $('teacherOpen').disabled=true;
+ $('teacherGate').classList.add('hidden');
+ $('teacherCode').value='';$('teacherError').textContent='';
+ paint();
+}
+function exitTeacherMode(){
+ if(!teacherMode)return;
+ teacherMode=false;
+ state=studentSnapshot;
+ passed=studentPassedSnapshot;
+ studentSnapshot=null;
+ editHistory.clear();
+ document.body.classList.remove('teacher-active');
+ $('teacherPanel').classList.add('hidden');
+ $('teacherOpen').disabled=false;
+ $('teacherOpen').textContent='👩‍🏫 Режим учителя';
+ paint();
+ sendPending();
+}
+$('teacherOpen').onclick=()=>{
+ if(teacherMode)return;
+ $('teacherGate').classList.remove('hidden');
+ $('teacherCode').value='';
+ $('teacherError').textContent='';
+ $('teacherCode').focus();
+};
+$('teacherCancel').onclick=dismissTeacherGate;
+$('teacherGate').addEventListener('click',event=>{
+ if(event.target===$('teacherGate'))dismissTeacherGate();
+});
+$('teacherCode').addEventListener('keydown',event=>{
+ if(event.key==='Enter'){$('teacherUnlock').click();}
+ if(event.key==='Escape')dismissTeacherGate();
+});
+$('teacherUnlock').onclick=()=>{
+ const typed=$('teacherCode').value.normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('uk-UA');
+ if(typed!==TEACHER_ACCESS){
+  $('teacherError').textContent='Неправильний код. Спробуй ще раз.';
+  $('teacherCode').value='';$('teacherCode').focus();return;
+ }
+ enterTeacherMode();
+};
+$('teacherLevels').addEventListener('click',event=>{
+ if(!teacherMode)return;
+ const button=event.target.closest('button[data-level]');
+ if(!button)return;
+ const selected=Number(button.dataset.level);
+ if(!Number.isInteger(selected)||selected<0||selected>=levels.length)return;
+ state.step=selected;passed=false;editHistory.clear();paint();
+});
+$('teacherSolution').onclick=()=>{
+ if(!teacherMode)return;
+ const b=entry();b.manual=true;b.draft=TEACHER_SOLUTIONS[state.step];b.caret=0;
+ passed=false;
+ paint();
+ $('codeEditor').setSelectionRange(0,0);
+ $('cursorTip').textContent='👩‍🏫 Показано еталонне рішення. Можна змінювати код або запускати тести.';
+};
+$('teacherRun').onclick=()=>{
+ if(!teacherMode)return;
+ check();
+};
+$('teacherExit').onclick=exitTeacherMode;
+window.addEventListener('online',()=>{sendPending();updateSync()});
+window.addEventListener('offline',updateSync);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)sendPending()});
+const clock=()=>read(TIME,{seconds:0});
+let last=Date.now();
+function tick(){if(teacherMode){last=Date.now();return;}const now=Date.now(),seconds=Math.min(30,Math.floor(Math.max(0,now-last)/1000));last=now;if(document.hidden||seconds<=0)return;try{const c=clock();c.seconds=Math.max(0,Number(c.seconds)||0)+seconds;localStorage.setItem(TIME,JSON.stringify(c))}catch{}}
+window.addEventListener('pagehide',tick);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=Date.now()});
+setInterval(tick,10000);
+paint();sendPending();
+})();
+</script>
+<script src="../offline.js" defer></script>
+</body>
+</html>
