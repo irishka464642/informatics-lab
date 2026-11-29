@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1324">
+<title>Операція «Розгалуження» · 10 рівнів · 8 клас</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1324;--ink:#eef8ff;--muted:#b9cada;--line:#426484;--gold:#ffca7d;--mint:#8affd4;--blue:#19334d}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 10% 0%,#344063,transparent 38%),radial-gradient(ellipse at 96% 8%,#483158,transparent 29%),var(--bg);min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.wrap{width:min(970px,100%);margin:auto;padding:12px 14px 45px}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:5px 0 9px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-icon{width:39px;height:39px;display:grid;place-items:center;background:linear-gradient(120deg,#7d56b7,#2ebcb4);border-radius:11px;font-size:22px}
+.brand strong{font-size:17px;display:block}.brand small{font-size:10px;color:#9df0d2;letter-spacing:.1em;font-weight:800}
+.top-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.top-link,.reset-btn{background:#253a55;color:#f6f9ff;border:1px solid #5e7b9a;border-radius:9px;min-height:38px;padding:8px 12px;font-size:12px;font-weight:850}
+.top-link.gold{color:#ffdc98;border-color:#b88a55}
+.reset-btn{border-color:#ba8f67;background:#3c3133;color:#ffe1b5}
+.student{position:sticky;top:0;z-index:30;background:#102238fa;border:1px solid #55738e;padding:10px 12px 9px;border-radius:13px;box-shadow:0 10px 30px #0009;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.student-head{display:flex;justify-content:space-between;gap:7px;margin-bottom:6px;align-items:center}
+.student-head strong{font-size:13px}.student-head small{font-size:10px;color:#ffd58f;font-weight:900}
+.fields{display:grid;grid-template-columns:1.3fr 1.3fr .62fr .62fr;gap:7px}
+.field label{font-size:10px;color:#b7cce0;display:block;margin-bottom:2px}
+.field input,.field select{width:100%;height:33px;border-radius:7px;border:1px solid #6484a2;background:#182c46;color:white;padding:6px 8px;min-width:0;font-size:13px}
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px;color:#c8def0;font-size:12px}
+.headrow b{color:#ffd68c;font-size:16px}
+.bar{height:6px;border-radius:99px;overflow:hidden;background:#384d61}.bar span{height:100%;display:block;width:0;background:linear-gradient(90deg,#74e6bb,#ffc77c);transition:width .3s}
+.sync,.offline{font-size:10px;line-height:1.35;margin-top:5px;color:#afc8db}
+.offline{padding:5px 7px;border:1px solid #425d79;border-radius:7px}
+.offline[data-state="ready"],.offline[data-state="offline"]{color:#b8ffe0;border-color:#64bf9b;background:#17483e}
+.offline[data-state="error"]{color:#ffe2bd;border-color:#bb805b;background:#493529}
+.sync.warn{color:#ffcf92}
+.level-pips{display:flex;gap:5px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.pip{display:grid;place-items:center;min-width:28px;height:28px;border:1px solid #4f6e8c;border-radius:8px;color:#acc0d5;background:#1b2c45;font-weight:900;font-size:11px}
+.pip.current{background:#e9a95b;color:#1c2738;border-color:#ffca7e}.pip.done{background:#246c5c;color:#d7ffef;border-color:#53c2a4}
+.card{background:linear-gradient(150deg,#172a45,#15253c);border:1px solid #466489;border-radius:17px;padding:20px;box-shadow:0 10px 30px #0003}
+.tag{color:#9cefd5;letter-spacing:.085em;font-weight:900;font-size:12px}
+h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 9px;letter-spacing:-.03em}
+.desc{font-size:15px;color:#d4e5f6;margin:0 0 12px}
+.explain{border-left:3px solid #79d3b4;background:#213e4e;border-radius:8px;padding:11px 13px;color:#e6f9f4;font-size:13px;line-height:1.5}
+.explain code,.alg code,.preview code{background:#081b2d;color:#a6ffe0;padding:2px 5px;border-radius:5px;font-weight:800}
+.alg{background:#1a344c;border:1px solid #5a819a;border-radius:12px;margin:12px 0;padding:12px 15px}
+.alg strong{color:#a8f7e1;font-size:14px}.alg ol{padding-left:23px;margin:7px 0 0}.alg li{margin:5px 0;font-size:13px;color:#e0f2fc}
+.preview{background:#172d42;border:1px solid #476987;border-radius:12px;padding:10px 13px;margin:12px 0}
+.preview strong{font-size:13px;color:#ffdc9c}.case{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;margin:5px 0;font-size:12px;color:#d4e3f1}
+.case code{font:700 12px/1.6 ui-monospace,Consolas,monospace;padding:3px 7px}
+.workspace{border:1px solid #5c7396;border-radius:12px;padding:13px;background:#13253a}
+.work-title{color:var(--gold);font-weight:900;font-size:14px;margin-bottom:6px}
+.work-guide{font-size:12px;color:#bed5e9}
+.code{font:700 14px/1.95 ui-monospace,Consolas,monospace;background:#071625;border:1px solid #405b77;color:#d2f3fd;border-radius:10px;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:110px;margin:9px 0}
+.code .kw{color:#ffc97b}.code .slot{display:inline-block;vertical-align:middle;border:2px dashed #d5aa75;border-radius:8px;background:#2e3b52;padding:3px 8px;color:#ffe2ab;min-width:85px;font-size:12px}
+.code .inline{color:#b1ffe1}
+.subtitle{font-weight:850;color:#cde3f2;font-size:12px;margin-top:13px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid #6eb5aa;border-radius:10px;background:#1e5953;color:#edfff8;font:850 13px/1.2 ui-monospace,Consolas,monospace;min-height:44px;padding:10px 12px;white-space:pre-wrap;text-align:left;touch-action:manipulation}
+.chip.picked{background:#645030;border-color:#ffcd86;color:#fff}
+.chip:disabled{opacity:.38;cursor:not-allowed}
+.chip.control{background:#2a4564;border-color:#7c9bbc}
+.assemble{background:#081724;border:1px dashed #66809b;border-radius:10px;padding:9px;min-height:94px}
+.line{display:flex;gap:8px;align-items:center;margin:5px 0}
+.line small{color:#ffda96;width:18px;font-weight:900}
+.line button{flex:1;min-width:0;background:#2b3b56;border-color:#887ea0}
+.placeholder{color:#a9c2d5;font-size:12px;padding:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{border:1px solid #718dae;border-radius:10px;background:#263d59;color:#fff;min-height:44px;padding:10px 13px;font-size:13px;font-weight:850}
+.btn.primary{background:linear-gradient(110deg,#e7a154,#ffda91);border:none;color:#212437;font-weight:950}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.feedback{padding:12px 13px;border-radius:11px;margin-top:12px;font-size:13px;line-height:1.55;border:1px solid #6f97b1;background:#21394c}
+.feedback.good{background:#1d4d3e;border-color:#60caa1;color:#d9ffed}
+.feedback.bad{background:#4a2e34;border-color:#d18480;color:#ffe0dd}
+.testline{border-top:1px solid #ffffff25;padding-top:6px;margin-top:6px;font-size:12px}
+.hidden{display:none!important}
+.finish{background:linear-gradient(140deg,#3e352e,#1b3542);border:1px solid #a88c5b;border-radius:18px;padding:26px;text-align:center}
+.finish .emoji{font-size:60px}.finish h2{font-size:28px;margin:8px 0;color:#ffe1a2}
+.footer{margin-top:18px;font-size:12px;color:#aebfd0;text-align:center}
+@media(max-width:640px){.wrap{padding:8px 9px 36px}.student{padding:8px 9px}.student-head strong{font-size:12px}.fields{grid-template-columns:1fr 1fr;row-gap:4px}.field input,.field select{height:31px}.card{padding:13px}.alg{padding:10px 11px}.alg li{font-size:12px}.workspace{padding:10px}.chip{font-size:12px;min-height:44px}.code{font-size:12px;padding:10px}.top-actions{width:100%}.top-link,.reset-btn{flex:1;text-align:center}.pip{min-width:26px;height:26px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div class="brand"><div class="brand-icon">🧩</div><div><small>8 КЛАС · УРОКИ 23–24</small><strong>Операція «Розгалуження»</strong></div></div><div class="top-actions"><a class="top-link gold" href="./progress/">🏅 Картка гравця</a><button class="reset-btn" type="button" id="reset">↻ Скинути</button></div></header>
+<section class="student">
+ <div class="student-head"><strong>💻 Python · 10 рівнів складності</strong><small>Максимум 12 балів</small></div>
+ <div class="fields">
+  <div class="field"><label for="surname">Прізвище</label><input id="surname" autocomplete="family-name" maxlength="60" placeholder="Прізвище"></div>
+  <div class="field"><label for="firstname">Ім’я</label><input id="firstname" autocomplete="given-name" maxlength="60" placeholder="Ім’я"></div>
+  <div class="field"><label for="klass">Клас</label><select id="klass"><option>8-А</option><option>8-Б</option></select></div>
+  <div class="field"><label for="group">Група</label><select id="group"><option value="">Оберіть</option><option value="1">1</option><option value="2">2</option></select></div>
+ </div>
+ <div class="headrow"><span id="progressLabel">Рівень 1 із 10</span><b id="score">0/12</b></div>
+ <div class="bar"><span id="progressFill"></span></div>
+ <div class="sync" id="syncState">Прогрес зберігається в телефоні</div>
+ <div class="offline" id="offlineState" role="status" aria-live="polite">⏳ Підготовка офлайн-режиму…</div>
+</section>
+<div class="level-pips" id="pips"></div>
+<section class="card" id="game">
+ <div class="tag" id="levelTag">РІВЕНЬ 1</div>
+ <h1 id="levelTitle">Розгалуження</h1>
+ <p class="desc" id="levelDescription"></p>
+ <div class="explain" id="theory"></div>
+ <div class="alg"><strong>📋 Алгоритм виконання</strong><ol id="steps"></ol></div>
+ <div class="preview"><strong>🧪 Дані для перевірки</strong><div id="examples"></div><small>Тренажер сам підставляє значення змінних. Нічого не потрібно друкувати.</small></div>
+ <div class="workspace"><div class="work-title" id="workTitle"></div><div id="builder"></div></div>
+ <div class="toolbar"><button class="btn primary" id="check">▶ Перевірити програму</button><button class="btn" id="hint">💡 Підказка</button><button class="btn" id="clear">↺ Очистити рівень</button></div>
+ <div class="feedback hidden" id="feedback" aria-live="polite"></div>
+ <div class="toolbar"><button class="btn primary" id="next" disabled>Наступний рівень →</button></div>
+</section>
+<section class="finish hidden" id="finish">
+ <div class="emoji">🏆</div><h2>Операцію завершено!</h2><p id="finishText"></p>
+ <div class="toolbar" style="justify-content:center"><a class="btn primary" href="./progress/">🏅 Мої нагороди та журнал місій</a><button class="btn" id="copy">📋 Скопіювати результат</button></div>
+ <p>Ти перевірив(-ла) розгалуження, поєднав(-ла) логічні вирази й зібрав(-ла) власну мініпрограму.</p>
+</section>
+<footer class="footer">ГР2 · Проєкти з розгалуженнями та логічними виразами · навчальний конструктор підмножини Python. Без інтернету прогрес залишається в браузері; після повернення зв’язку результати надсилаються в журнал.</footer>
+</main>
+<script>
+(() => {
+'use strict';
+const KEY='logic-branching-grade8-v1',OUTBOX='logic-branching-grade8-v1-outbox',TIME='logic-branching-grade8-time-v1';
+const ENDPOINT='https://script.google.com/macros/s/AKfycbzvbbCnwgogkdFa8CRKy6lpWtMJU9--KOcLwV3F6MtBQfRRDjtdrpQFXfjeluU2JijC9Q/exec';
+const DATES={'8-А':'2026-11-27','8-Б':'2026-11-30'};
+const levels=[
+{type:'choice',title:'Межа безпеки',tag:'РІВЕНЬ 1 · ПОРІВНЯННЯ',points:1,desc:'Робот рухається безпечно, якщо його швидкість НЕ перевищує 40. Обери перевірку для speed.',theory:'<code>&lt;=</code> означає «менше або дорівнює». Перевір граничне значення <code>40</code>.',steps:['Прочитай правило безпеки: 40 включно — дозволено.','Обери один вираз після if.','Натисни «Перевірити програму» та переглянь результати для 39, 40 і 41.','Переходь далі тільки після успішних тестів.'],prefix:'if ',options:['speed < 40','speed <= 40','speed >= 40','speed == 40'],yes:'Норма',no:'Гальмуй',tests:[{vars:{speed:39},out:'Норма'},{vars:{speed:40},out:'Норма'},{vars:{speed:41},out:'Гальмуй'}],hint:'Слово «не перевищує» включає рівно 40.'},
+{type:'choice',title:'Невидимий блокувальник',tag:'РІВЕНЬ 2 · NOT',points:1,desc:'Дрон може стартувати, лише якщо датчик НЕ повідомляє про блокування blocked.',theory:'<code>not</code> змінює True на False, а False на True.',steps:['З’ясуй, яке значення blocked означає блокування.','Обери логічний вираз для відсутності блокування.','Перевір обидва випадки blocked = True і False.','Якщо програма працює, переходь далі.'],prefix:'if ',options:['blocked','not blocked','blocked == True','not False'],yes:'Старт',no:'Стоп',tests:[{vars:{blocked:true},out:'Стоп'},{vars:{blocked:false},out:'Старт'}],hint:'Потрібно заперечити саме змінну blocked.'},
+{type:'choice',title:'Подвійний дозвіл',tag:'РІВЕНЬ 3 · AND',points:1,desc:'У STEM-лабораторію впускають учасника віком від 14 років, якщо є дозвіл consent.',theory:'<code>and</code> вимагає виконання обох умов одночасно.',steps:['Виділи умову віку та умову згоди.','Підбери вираз, який вимагає обох умов одночасно.','Перевір вікову межу, відсутність згоди та правильний випадок.','Перейди до наступного рівня після успіху.'],prefix:'if ',options:['age >= 14 or consent','age > 14 and consent','age >= 14 and consent','age == 14 and consent'],yes:'Вхід',no:'Відмова',tests:[{vars:{age:13,consent:true},out:'Відмова'},{vars:{age:14,consent:true},out:'Вхід'},{vars:{age:18,consent:false},out:'Відмова'},{vars:{age:18,consent:true},out:'Вхід'}],hint:'Потрібен and, а вік 14 теж підходить.'},
+{type:'choice',title:'Запасний канал',tag:'РІВЕНЬ 4 · OR',points:1,desc:'Повідомлення буде доставлено, якщо доступний Wi-Fi wifi АБО мобільний зв’язок mobile.',theory:'<code>or</code> достатньо хоча б одного True.',steps:['Визнач дві можливості передавання повідомлення.','Обери вираз з оператором, для якого достатньо одного каналу.','Перевір 4 поєднання значень wifi та mobile.','Перейди далі після правильної перевірки.'],prefix:'if ',options:['wifi and mobile','wifi or mobile','not wifi and mobile','wifi == mobile'],yes:'Надіслано',no:'Немає мережі',tests:[{vars:{wifi:false,mobile:false},out:'Немає мережі'},{vars:{wifi:true,mobile:false},out:'Надіслано'},{vars:{wifi:false,mobile:true},out:'Надіслано'},{vars:{wifi:true,mobile:true},out:'Надіслано'}],hint:'Надсилання можливе навіть коли тільки один канал працює.'},
+{type:'choice',title:'Квиток без заборони',tag:'РІВЕНЬ 5 · AND + NOT',points:1,desc:'Квест відкривається, якщо учень має квиток ticket і його профіль НЕ заблокований banned.',theory:'Поєднуємо <code>and</code> та <code>not</code>. Наявність квитка не скасовує заборону.',steps:['З’ясуй, які дві перевірки мають спрацювати разом.','Обери вираз з and та запереченням banned.','Перевір ситуації з квитком і блокуванням.','Переходь далі, коли всі тести зелені.'],prefix:'if ',options:['ticket or not banned','ticket and banned','ticket and not banned','not ticket and not banned'],yes:'Квест відкрито',no:'Немає доступу',tests:[{vars:{ticket:true,banned:false},out:'Квест відкрито'},{vars:{ticket:true,banned:true},out:'Немає доступу'},{vars:{ticket:false,banned:false},out:'Немає доступу'},{vars:{ticket:false,banned:true},out:'Немає доступу'}],hint:'Обидві умови: ticket має бути True, banned має бути False.'},
+{type:'tags',title:'Код доступу з дужками',tag:'РІВЕНЬ 6 · СКЛАДИ ЛОГІЧНИЙ ВИРАЗ',points:1,desc:'Доступ можливий для VIP або власника коду passcode, але тільки якщо система НЕ заблокована blocked.',theory:'Потрібна група <code>(vip or passcode)</code> та обмеження <code>and not blocked</code>. Тут важливі дужки й пріоритет операцій.',steps:['Сформулюй правило: (VIP АБО код) І НЕ заблоковано.','Натискай теги зліва направо, збираючи умову після if.','Якщо помилишся, скористайся «⌫ Останній тег».','Перевір усі набори даних та переходь далі.'],tokens:['(','vip','or','passcode',')','and','not','blocked','True','False','=='],yes:'Вхід',no:'Заборонено',tests:[{vars:{vip:true,passcode:false,blocked:false},out:'Вхід'},{vars:{vip:false,passcode:true,blocked:false},out:'Вхід'},{vars:{vip:true,passcode:false,blocked:true},out:'Заборонено'},{vars:{vip:false,passcode:false,blocked:false},out:'Заборонено'},{vars:{vip:false,passcode:true,blocked:true},out:'Заборонено'}],hint:'( vip or passcode ) and not blocked'},
+{type:'order',title:'Розумна вентиляція',tag:'РІВЕНЬ 7 · ЗБЕРИ 4 РЯДКИ',points:1,desc:'Запусти вентиляцію, якщо вологість humidity становить щонайменше 70 і датчик sensor увімкнений.',theory:'У програмі потрібні 4 рядки: <code>if</code>, дія з відступом, <code>else</code>, друга дія з відступом.',steps:['Прочитай правило для запуску вентиляції.','Із шести блоків вибери чотири правильні.','Натискай блоки в порядку if → print → else → print. Помилковий блок прибирається дотиком.','Перевір усі тестові ситуації.'],blocks:[['a','    print("Вимкнено")'],['b','if humidity >= 70 and sensor:'],['c','else:'],['d','    print("Увімкнено")'],['e','if humidity >= 70 or sensor:'],['f','    print("Стоп")']],tests:[{vars:{humidity:70,sensor:true},out:'Увімкнено'},{vars:{humidity:69,sensor:true},out:'Вимкнено'},{vars:{humidity:91,sensor:false},out:'Вимкнено'},{vars:{humidity:80,sensor:true},out:'Увімкнено'}],hint:'Знайди блок з and. Команди print мають відступ 4 пробіли.'},
+{type:'choice',title:'Виправ помилку інженера',tag:'РІВЕНЬ 8 · НАЛАГОДЖЕННЯ',points:1,desc:'У програмі помилка: if age >= 14 or (consent and mentor):. Треба допустити лише тих, кому 14+, і хто має згоду consent АБО наставника mentor. Вибери правильне виправлення.',theory:'Спочатку визнач групування: <code>age >= 14 and (consent or mentor)</code>. Коли дужки неправильні, правила змінюються.',steps:['Прочитай помилкову умову і знайди, чому вона може впустити 13-річного.','Визнач дві частини правильного правила та як їх об’єднати.','Обери один виправлений вираз.','Перевір усі граничні ситуації, а потім переходь далі.'],prefix:'if ',options:['age >= 14 and (consent or mentor)','age >= 14 or (consent and mentor)','age > 14 and (consent or mentor)','(age >= 14 and consent) or mentor'],yes:'Допущено',no:'Не допущено',tests:[{vars:{age:13,consent:true,mentor:true},out:'Не допущено'},{vars:{age:14,consent:false,mentor:true},out:'Допущено'},{vars:{age:14,consent:true,mentor:false},out:'Допущено'},{vars:{age:15,consent:false,mentor:false},out:'Не допущено'},{vars:{age:13,consent:false,mentor:true},out:'Не допущено'}],hint:'Насамперед age >= 14, а вже потім (consent or mentor).'},
+{type:'order',title:'Рішення за пріоритетом',tag:'РІВЕНЬ 9 · IF / ELIF / ELSE',points:2,desc:'Прогулянка: якщо йде дощ rain і немає парасольки umbrella — «Залишайся». Інакше, якщо холодно cold АБО вітряно wind — «Куртка». В інших випадках — «Виходь».',theory:'Перевірки <code>if</code> та <code>elif</code> йдуть послідовно. Перший істинний випадок має пріоритет.',steps:['Визнач три можливі результати: залишитися, вдягнути куртку або виходити.','Із набору блоків обери шість потрібних рядків.','Розташуй їх if → print → elif → print → else → print. Два блоки зайві.','Запусти тести та перевір, що за дощу без парасольки пріоритет має «Залишайся».'],blocks:[['a','    print("Куртка")'],['b','if rain and not umbrella:'],['c','    print("Виходь")'],['d','elif cold or wind:'],['e','    print("Залишайся")'],['f','else:'],['g','if rain or not umbrella:'],['h','elif cold and wind:']],tests:[{vars:{rain:true,umbrella:false,cold:true,wind:true},out:'Залишайся'},{vars:{rain:false,umbrella:false,cold:false,wind:true},out:'Куртка'},{vars:{rain:true,umbrella:true,cold:false,wind:false},out:'Виходь'},{vars:{rain:false,umbrella:true,cold:false,wind:false},out:'Виходь'},{vars:{rain:false,umbrella:true,cold:true,wind:false},out:'Куртка'}],hint:'Правильний порядок: if rain and not umbrella → Залишайся; elif cold or wind → Куртка; else → Виходь.'},
+{type:'program',title:'Мініпрограма «Космічний шлюз»',tag:'РІВЕНЬ 10 · ФІНАЛЬНА МІНІПРОГРАМА',points:2,desc:'Склади робочу програму, яка вирішує три ситуації. «Запуск» — якщо (energy >= 40 і є key) АБО ввімкнений override. Інакше «Зарядити» — якщо energy >= 20 і НЕ blocked. В усіх інших випадках — «Відмова».',theory:'Тут уже потрібні дві різні логічні умови, оператори <code>and / or / not</code>, послідовність <code>if / elif / else</code> і три дії <code>print</code>. Ти конструюєш мініпрограму повністю.',steps:['Склади першу умову для if за правилом «(енергія ≥ 40 і ключ) АБО аварійне відкриття».','Перемкнися на умову elif і склади «енергія ≥ 20 І НЕ заблоковано».','Обери три дії: для if, elif та else — правильні написи в кожній гілці.','Натисни «Перевірити програму» й доведи правильність на шести наборах даних.'],tokens:['(','energy','>=','40','and','key',')','or','override','20','not','blocked','True','False','<','=='],actions:['Запуск','Зарядити','Відмова','Очікування'],tests:[{vars:{energy:40,key:true,override:false,blocked:false},out:'Запуск'},{vars:{energy:0,key:false,override:true,blocked:true},out:'Запуск'},{vars:{energy:50,key:false,override:false,blocked:false},out:'Зарядити'},{vars:{energy:20,key:false,override:false,blocked:false},out:'Зарядити'},{vars:{energy:30,key:true,override:false,blocked:true},out:'Відмова'},{vars:{energy:19,key:true,override:false,blocked:false},out:'Відмова'},{vars:{energy:40,key:true,override:false,blocked:true},out:'Запуск'}],hint:'if ( energy >= 40 and key ) or override; elif energy >= 20 and not blocked. Дії: Запуск / Зарядити / Відмова.'}
+];
+const $=id=>document.getElementById(id);
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():'g8-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+function read(key,fallback){try{const x=JSON.parse(localStorage.getItem(key)||'null');return x&&typeof x==='object'?x:fallback}catch{return fallback}}
+const original=read(KEY,{});
+function fresh(){return {step:0,parts:{},surname:'',firstname:'',klass:'8-А',group:'',firstTry:0,misses:0,levelMisses:0,checks:0,sessionId:uid()}}
+let state=Object.assign(fresh(),original);
+state.step=Math.min(10,Math.max(0,Math.trunc(Number(state.step)||0)));
+state.parts=state.parts&&typeof state.parts==='object'?state.parts:{};
+if(!['8-А','8-Б'].includes(state.klass))state.klass='8-А';
+if(!['1','2'].includes(String(state.group)))state.group='';
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+let outbox=read(OUTBOX,[]);if(!Array.isArray(outbox))outbox=[];
+const storeQueue=()=>{try{localStorage.setItem(OUTBOX,JSON.stringify(outbox))}catch{}};
+let passed=false,sending=false,remoteText='';
+function entry(){
+ const id=String(state.step),type=levels[state.step]?.type;
+ if(!state.parts[id])state.parts[id]=type==='choice'?{value:null}:type==='order'?{blocks:[]}:type==='tags'?{tokens:[]}:{focus:'if',conditions:{if:[],elif:[]},actions:{if:null,elif:null,else:null}};
+ return state.parts[id];
+}
+function chip(label,action,value,cls='',disabled=false){return '<button type="button" class="chip '+cls+'" data-action="'+escapeHTML(action)+'" data-value="'+escapeHTML(value)+'" '+(disabled?'disabled':'')+'>'+escapeHTML(label)+'</button>'}
+function niceBlock(s){return s.startsWith('    ')?'↳  '+s.trim():s}
+function code(line){return '<div class="code">'+line+'</div>'}
+function renderChoice(l,b){
+ const selected=b.value;
+ const view='<span class="kw">if</span> '+(selected?'<span class="inline">'+escapeHTML(selected)+'</span>':'<span class="slot">Обери умову ↓</span>')+':\n    print("'+escapeHTML(l.yes)+'")\n<span class="kw">else:</span>\n    print("'+escapeHTML(l.no)+'")';
+ return '<div class="work-title">✏️ Доповни готову програму</div>'+code(view)+'<div class="subtitle">Обери правильний вираз:</div><div class="chips">'+l.options.map(x=>chip(x,'choice',x,selected===x?'picked':'')).join('')+'</div>';
+}
+function renderTags(l,b){
+ const view='<span class="kw">if</span> '+(b.tokens.length?escapeHTML(b.tokens.join(' ')):'<span class="slot">Склади вираз ↓</span>')+':\n    print("'+escapeHTML(l.yes)+'")\n<span class="kw">else:</span>\n    print("'+escapeHTML(l.no)+'")';
+ return '<div class="work-title">🧩 Конструктор логічного виразу</div>'+code(view)+'<div class="subtitle">Натискай теги зліва направо:</div><div class="chips">'+l.tokens.map(x=>chip(x,'token',x)).join('')+'</div><div class="chips" style="margin-top:9px">'+chip('⌫ Останній тег','undo','', 'control')+chip('Очистити вираз','clearTokens','','control')+'</div>';
+}
+function renderOrder(l,b){
+ const currentBlocks=b.blocks.map((id,i)=>{const item=l.blocks.find(x=>x[0]===id);return '<div class="line"><small>'+(i+1)+'</small>'+chip(niceBlock(item?item[1]:''),'remove',id)+'</div>'}).join('');
+ const selections=new Set(b.blocks);
+ return '<div class="work-title">🧱 Склади програму з блоків</div>'+
+ '<div class="work-guide">↳ означає 4 пробіли відступу перед print. Відступ додається автоматично.</div>'+
+ '<div class="assemble">'+(currentBlocks||'<div class="placeholder">Поки що порожньо. Натискай блоки нижче, щоб додати рядки.</div>')+'</div>'+
+ '<div class="subtitle">Доступні блоки (є зайві):</div><div class="chips">'+l.blocks.map(x=>chip(niceBlock(x[1]),'add',x[0],selections.has(x[0])?'picked':'',selections.has(x[0]))).join('')+'</div>';
+}
+function renderProgram(l,b){
+ const first=b.conditions.if.join(' '),second=b.conditions.elif.join(' ');
+ const act=name=>b.actions[name]?escapeHTML(b.actions[name]):'<span class="slot">Обери дію ↓</span>';
+ const view='<span class="kw">if</span> '+(first?escapeHTML(first):'<span class="slot">Умова if</span>')+':\n    print("'+act('if')+'")\n<span class="kw">elif</span> '+(second?escapeHTML(second):'<span class="slot">Умова elif</span>')+':\n    print("'+act('elif')+'")\n<span class="kw">else:</span>\n    print("'+act('else')+'")';
+ const tab=['if','elif'].map(which=>chip('Умова '+which,'focus',which,b.focus===which?'picked':'' )).join('');
+ return '<div class="work-title">🚀 Збери мініпрограму з двох умов і трьох дій</div>'+code(view)+
+ '<div class="subtitle">1. Обери, яку умову зараз складаєш:</div><div class="chips">'+tab+'</div>'+
+ '<div class="subtitle">2. Теги для умови <strong>'+b.focus+'</strong>:</div><div class="chips">'+l.tokens.map(x=>chip(x,'token',x)).join('')+'</div>'+
+ '<div class="chips" style="margin-top:9px">'+chip('⌫ Останній тег','undo','','control')+chip('Очистити цю умову','clearTokens','','control')+'</div>'+
+ '<div class="subtitle">3. Дія, якщо спрацює if:</div><div class="chips">'+l.actions.map(x=>chip('print("'+x+'")','action-if',x,b.actions.if===x?'picked':'')).join('')+'</div>'+
+ '<div class="subtitle">4. Дія, якщо спрацює elif:</div><div class="chips">'+l.actions.map(x=>chip('print("'+x+'")','action-elif',x,b.actions.elif===x?'picked':'')).join('')+'</div>'+
+ '<div class="subtitle">5. Дія для else:</div><div class="chips">'+l.actions.map(x=>chip('print("'+x+'")','action-else',x,b.actions.else===x?'picked':'')).join('')+'</div>';
+}
+function updateSync(){
+ $('syncState').textContent=!navigator.onLine?'📴 Без інтернету · прогрес у телефоні · записів у черзі: '+outbox.length:
+ sending?'Надсилаємо результати…':outbox.length?'Ненадісланих записів: '+outbox.length:remoteText||'Прогрес зберігається на телефоні; результати надсилаються після завдання.';
+ $('syncState').classList.toggle('warn',!navigator.onLine||outbox.length>0);
+}
+function paint(){
+ const done=state.step===10;
+ $('surname').value=state.surname;$('firstname').value=state.firstname;$('klass').value=state.klass;$('group').value=state.group;
+ const points=levels.slice(0,state.step).reduce((a,x)=>a+x.points,0);
+ $('score').textContent=points+'/12';
+ $('progressLabel').textContent=done?'Усі 10 рівнів завершено':'Рівень '+(state.step+1)+' з 10';
+ $('progressFill').style.width=(state.step*10)+'%';
+ $('pips').innerHTML=levels.map((x,i)=>'<div class="pip '+(i<state.step?'done':i===state.step?'current':'')+'">'+(i<state.step?'✓':i+1)+'</div>').join('');
+ $('game').classList.toggle('hidden',done);$('finish').classList.toggle('hidden',!done);
+ if(done){$('finishText').innerHTML='Пройдено <strong>10 із 10 рівнів</strong> · <strong>12/12 балів</strong> · з першої спроби: '+state.firstTry+'/10 · помилкових перевірок: '+state.misses+'.';updateSync();return}
+ const l=levels[state.step],b=entry();
+ $('levelTag').textContent=l.tag+' · '+l.points+' б.';
+ $('levelTitle').textContent=l.title;$('levelDescription').textContent=l.desc;
+ $('theory').innerHTML=l.theory;$('steps').innerHTML=l.steps.map(x=>'<li>'+x+'</li>').join('');
+ $('examples').innerHTML=l.tests.map((t,i)=>'<div class="case"><b>'+(i+1)+'.</b><code>'+escapeHTML(Object.entries(t.vars).map(([k,v])=>k+' = '+(v===true?'True':v===false?'False':v)).join(', '))+'</code>→ <span>'+escapeHTML(t.out)+'</span></div>').join('');
+ $('workTitle').textContent=l.type==='program'?'Фінальна мініпрограма':l.type==='order'?'Порядок команд':'Логічна умова';
+ $('builder').innerHTML=l.type==='choice'?renderChoice(l,b):l.type==='tags'?renderTags(l,b):l.type==='order'?renderOrder(l,b):renderProgram(l,b);
+ $('feedback').className='feedback hidden';$('feedback').innerHTML='';
+ $('next').disabled=!passed;
+ $('next').textContent=state.step===9?'Завершити операцію ✓':'Наступний рівень →';
+ updateSync();
+}
+function changed(){passed=false;store();paint()}
+$('builder').addEventListener('click',e=>{
+ const btn=e.target.closest('button[data-action]');if(!btn||!$('builder').contains(btn))return;
+ const l=levels[state.step],b=entry(),action=btn.dataset.action,value=btn.dataset.value;
+ if(action==='choice')b.value=value;
+ else if(action==='add'){if(b.blocks.length<(l.blocks.length===8?6:4)&&!b.blocks.includes(value))b.blocks.push(value)}
+ else if(action==='remove')b.blocks=b.blocks.filter(x=>x!==value);
+ else if(action==='focus')b.focus=value;
+ else if(action==='token'){const list=l.type==='program'?b.conditions[b.focus]:b.tokens;if(list.length<24)list.push(value)}
+ else if(action==='undo'){const list=l.type==='program'?b.conditions[b.focus]:b.tokens;list.pop()}
+ else if(action==='clearTokens'){if(l.type==='program')b.conditions[b.focus]=[];else b.tokens=[]}
+ else if(action.startsWith('action-'))b.actions[action.slice(7)]=value;
+ changed();
+});
+function tokenize(source){let pos=0,t=[],re=/\s*(>=|<=|==|!=|[><()]|\b(?:and|or|not|True|False)\b|[A-Za-z_][A-Za-z0-9_]*|[0-9]+)\s*/gy;while(pos<source.length){re.lastIndex=pos;const m=re.exec(source);if(!m)throw Error('Незрозумілий символ у логічному виразі біля: «'+source.slice(pos,pos+12)+'»');t.push(m[1]);pos=re.lastIndex}return t}
+function evaluate(source,env){
+ const t=tokenize(source),allowed=new Set(Object.keys(env));let p=0;
+ const peek=()=>t[p],eat=x=>{if(peek()===x){p++;return true}return false};
+ function atom(){if(eat('(')){let v=or();if(!eat(')'))throw Error('Забув(-ла) закривальну дужку )');return v}
+  const x=t[p++];if(x===undefined)throw Error('Умова не завершена');if(x==='True')return true;if(x==='False')return false;
+  if(/^\d+$/.test(x))return Number(x);if(/^[A-Za-z_]\w*$/.test(x)&&allowed.has(x))return env[x];throw Error('Невідома змінна: '+x)
+ }
+ function compare(){let a=atom(),op=peek();if(['>','<','>=','<=','==','!='].includes(op)){p++;let b=atom();if(op==='>')return a>b;if(op==='<')return a<b;if(op==='>=')return a>=b;if(op==='<=')return a<=b;if(op==='==')return a===b;if(op==='!=')return a!==b}return a}
+ function not(){return eat('not')?!Boolean(not()):compare()}
+ function and(){let v=not();while(eat('and')){let b=not();v=Boolean(v)&&Boolean(b)}return v}
+ function or(){let v=and();while(eat('or')){let b=and();v=Boolean(v)||Boolean(b)}return v}
+ const result=or();if(p<t.length)throw Error('Зайвий тег: '+t[p]);return Boolean(result);
+}
+function compile(source){
+ const rows=source.replace(/\r/g,'').split('\n');if(rows.length!==4&&rows.length!==6)throw Error('Програма має містити 4 або 6 рядків з if, print, elif, else.');
+ const start=rows[0].match(/^if\s+(.+):\s*$/);if(!start)throw Error('Перший рядок повинен починатися з if і закінчуватися двокрапкою.');
+ const printer=s=>{const match=s.match(/^(    )print\(\s*(["'])(.*?)\2\s*\)\s*$/);if(!match)throw Error('Команді print потрібні рівно 4 пробіли відступу.');return match[3]};
+ const first={condition:start[1].trim(),out:printer(rows[1])};
+ if(rows.length===4){if(!/^else:\s*$/.test(rows[2]))throw Error('Третій рядок має бути else:');return{branches:[first],fallback:printer(rows[3])}}
+ const elif=rows[2].match(/^elif\s+(.+):\s*$/);
+ if(!elif)throw Error('Третій рядок має бути elif <умова>:');
+ if(!/^else:\s*$/.test(rows[4]))throw Error('П’ятий рядок має бути else:');
+ return{branches:[first,{condition:elif[1].trim(),out:printer(rows[3])}],fallback:printer(rows[5])};
+}
+function outputFor(program,vars){for(const b of program.branches){if(evaluate(b.condition,vars))return b.out}return program.fallback}
+function sourceFor(l,b){
+ if(l.type==='choice')return b.value?'if '+b.value+':\n    print("'+l.yes+'")\nelse:\n    print("'+l.no+'")':'';
+ if(l.type==='tags')return 'if '+b.tokens.join(' ')+':\n    print("'+l.yes+'")\nelse:\n    print("'+l.no+'")';
+ if(l.type==='order')return b.blocks.map(id=>l.blocks.find(x=>x[0]===id)?.[1]||'').join('\n');
+ return 'if '+b.conditions.if.join(' ')+':\n    print("'+(b.actions.if||'')+'")\nelif '+b.conditions.elif.join(' ')+':\n    print("'+(b.actions.elif||'')+'")\nelse:\n    print("'+(b.actions.else||'')+'")';
+}
+function check(){
+ const l=levels[state.step],b=entry(),el=$('feedback');state.checks++;store();
+ let program;try{
+  if(l.type==='choice'&&!b.value)throw Error('Спочатку обери умову кнопкою.');
+  if(l.type==='tags'&&!b.tokens.length)throw Error('Склади вираз з тегів.');
+  if(l.type==='order'&&b.blocks.length!==(l.blocks.length===8?6:4))throw Error('Збери всі рядки програми в правильному порядку.');
+  if(l.type==='program'&&(!b.conditions.if.length||!b.conditions.elif.length||!b.actions.if||!b.actions.elif||!b.actions.else))throw Error('Склади обидві умови й обери три дії.');
+  program=compile(sourceFor(l,b));
+ }catch(e){state.misses++;state.levelMisses++;store();passed=false;$('next').disabled=true;el.className='feedback bad';el.textContent='⚠️ '+e.message;return}
+ const rows=[];let fail='';
+ for(const testcase of l.tests){try{const out=outputFor(program,testcase.vars);rows.push({testcase,out,ok:out===testcase.out})}catch(e){fail=e.message;break}}
+ if(fail||rows.some(x=>!x.ok)){
+  state.misses++;state.levelMisses++;store();passed=false;$('next').disabled=true;el.className='feedback bad';
+  el.innerHTML='<strong>❌ Ще є помилки. '+escapeHTML(fail||'Перевір умови й порядок команд.')+'</strong>'+rows.map((r,i)=>'<div class="testline">'+(r.ok?'✅':'❌')+' Тест '+(i+1)+': '+escapeHTML(Object.entries(r.testcase.vars).map(([k,v])=>k+' = '+(v===true?'True':v===false?'False':v)).join(', '))+' → '+escapeHTML(r.out)+' (потрібно '+escapeHTML(r.testcase.out)+')</div>').join('');
+  return;
+ }
+ passed=true;$('next').disabled=false;el.className='feedback good';
+ el.innerHTML='<strong>✅ Усі '+rows.length+' тести пройдено!</strong> Твоя програма правильно працює для різних значень. Можеш переходити далі.';
+}
+$('check').onclick=check;
+$('hint').onclick=()=>{const l=levels[state.step];const box=$('feedback');box.className='feedback';box.innerHTML='<strong>💡 Підказка:</strong> '+escapeHTML(l.hint)};
+$('clear').onclick=()=>{delete state.parts[String(state.step)];passed=false;store();paint()};
+$('surname').oninput=e=>{state.surname=e.target.value;store()};
+$('firstname').oninput=e=>{state.firstname=e.target.value;store()};
+$('klass').onchange=e=>{state.klass=e.target.value;store()};
+$('group').onchange=e=>{state.group=e.target.value;store()};
+const validName=v=>/^[\p{L}][\p{L}’' -]{1,59}$/u.test(String(v||'').trim());
+function validStudent(){
+ if(!validName(state.surname)){$('surname').focus();$('syncState').textContent='Введи своє прізвище (щонайменше дві літери).';return false}
+ if(!validName(state.firstname)){$('firstname').focus();$('syncState').textContent='Введи своє ім’я (щонайменше дві літери).';return false}
+ if(!['1','2'].includes(String(state.group))){$('group').focus();$('syncState').textContent='Обери групу 1 або 2.';return false}
+ return true;
+}
+function enqueue(l,index){
+ const n=index+1;
+ const event={apiVersion:1,eventId:state.sessionId+'-level-'+n,sessionId:state.sessionId,
+  klass:state.klass,group:state.group,surname:state.surname.trim(),firstname:state.firstname.trim(),
+  lessonDate:DATES[state.klass],lessonId:'23-24',gameTitle:'Операція Розгалуження — 10 рівнів',
+  taskNo:'Рівень '+n+' · '+l.title,progress:n,maxProgress:10,
+  score:l.points,maxScore:l.points,firstTry:state.firstTry,
+  questionMisses:state.levelMisses,totalMisses:state.misses};
+ if(!outbox.some(x=>x.eventId===event.eventId))outbox.push(event);
+ storeQueue();
+}
+async function sendPending(){
+ if(sending||!outbox.length||!navigator.onLine){updateSync();return}
+ sending=true;updateSync();
+ try{
+  while(outbox.length){
+   const item=outbox[0];
+   // no-cors не може підтвердити фактичний запис у таблицю.
+   await fetch(ENDPOINT,{method:'POST',mode:'no-cors',cache:'no-store',
+    headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(item)});
+   outbox.shift();storeQueue();
+  }
+  remoteText='Запити надіслано; запис у журналі перевіряє вчитель.';
+ }catch(e){remoteText='Інтернет недоступний. Записи залишилися у телефоні.'}
+ finally{sending=false;updateSync()}
+}
+$('next').onclick=()=>{
+ if(!passed||!validStudent())return;
+ const index=state.step,l=levels[index];
+ if(state.levelMisses===0)state.firstTry++;
+ enqueue(l,index);state.levelMisses=0;state.step++;passed=false;store();paint();sendPending();window.scrollTo({top:0,behavior:'smooth'});
+};
+$('reset').onclick=()=>{
+ if(!confirm('Скинути всі 10 рівнів і почати нову спробу? Уже відправлені рядки залишаться в журналі.'))return;
+ const person={surname:state.surname,firstname:state.firstname,klass:state.klass,group:state.group};
+ state=Object.assign(fresh(),person);passed=false;store();paint();window.scrollTo(0,0);
+};
+$('copy').onclick=async()=>{
+ const t='Операція «Розгалуження» · 8 клас\n'+state.surname+' '+state.firstname+' · '+state.klass+' · група '+state.group+'\n10/10 рівнів · 12/12 балів\nЗ першої спроби: '+state.firstTry+'/10\nПомилкових перевірок: '+state.misses;
+ try{await navigator.clipboard.writeText(t);$('copy').textContent='✓ Скопійовано'}catch{prompt('Скопіюй результат:',t)}
+};
+window.addEventListener('online',()=>{sendPending();updateSync()});
+window.addEventListener('offline',updateSync);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)sendPending()});
+const clock=()=>read(TIME,{seconds:0});
+let last=Date.now();
+function tick(){const now=Date.now(),seconds=Math.min(30,Math.floor(Math.max(0,now-last)/1000));last=now;if(document.hidden||seconds<=0)return;try{const c=clock();c.seconds=Math.max(0,Number(c.seconds)||0)+seconds;localStorage.setItem(TIME,JSON.stringify(c))}catch{}}
+window.addEventListener('pagehide',tick);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=Date.now()});
+setInterval(tick,10000);
+paint();sendPending();
+})();
+</script>
+<script src="./offline.js" defer></script>
+</body>
+</html>
