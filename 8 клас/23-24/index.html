@@ -98,6 +98,20 @@ h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 9px;letter-spaci
 .execution-branch{font-size:12px;color:#ffdaaa;margin-top:5px}
 @media(max-width:640px){.execution{padding:10px}.execution-item{padding:9px}.execution-item pre,.execution-condition{font-size:11px}}
 
+
+/* Редактор коду з курсором і кнопками вставлення — для телефонів */
+.editor-area{background:#0b1b2d;border:1px solid #5d87a2;border-radius:12px;margin:8px 0 14px;padding:11px}
+.editor-area label{display:block;font-size:13px;color:#ffe09b;font-weight:900;margin-bottom:5px}
+.editor-tip{font-size:12px;color:#c4e3f3;margin:0 0 7px;line-height:1.45}
+.code-editor{width:100%;min-height:168px;max-height:370px;resize:vertical;display:block;border:1px solid #7694b3;border-radius:9px;background:#061525;color:#dbf8ff;padding:11px;white-space:pre;overflow:auto;tab-size:4;outline-offset:2px;font:700 13px/1.75 ui-monospace,Consolas,monospace;caret-color:#ffe28a}
+.code-editor:focus{border-color:#ffd58b;outline:2px solid #e7b45d66}
+.editor-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.editor-buttons button{min-height:41px;border:1px solid #6c8dad;border-radius:9px;background:#284362;color:#ecf7ff;padding:8px 11px;font-size:12px;font-weight:800}
+.editor-buttons button:disabled{opacity:.38;cursor:not-allowed}
+.edit-cursor-note{margin:8px 0 0;color:#bcead9;font-size:12px;line-height:1.4}
+.edit-cursor-note.active{color:#ffdf96}
+@media(max-width:640px){.editor-area{padding:9px}.code-editor{font-size:13px;min-height:160px}.editor-buttons{gap:5px}.editor-buttons button{flex:1;min-width:105px;padding:8px 7px}.editor-tip{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -124,7 +138,20 @@ h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 9px;letter-spaci
  <div class="explain" id="theory"></div>
  <div class="alg"><strong>📋 Алгоритм виконання</strong><ol id="steps"></ol></div>
  <div class="preview"><strong>🧪 Дані для перевірки</strong><div id="examples"></div><small>Тренажер сам підставляє значення змінних. Нічого не потрібно друкувати.</small></div>
- <div class="workspace"><div class="work-title" id="workTitle"></div><div id="builder"></div></div>
+ <div class="workspace"><div class="work-title" id="workTitle"></div>
+ <div class="editor-area">
+  <label for="codeEditor">✏️ Твоя програма — можна редагувати!</label>
+  <p class="editor-tip">Після помилки <strong>торкнися коду в потрібному місці</strong>. Кнопки нижче вставлятимуть оператори, змінні чи блоки <strong>саме біля курсора</strong>, не стираючи решту програми. Можна також набирати текст клавіатурою.</p>
+  <textarea id="codeEditor" class="code-editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="cursorTip" aria-label="Редактор Python-коду; поставте курсор і скористайтеся кнопками"></textarea>
+  <div class="editor-buttons">
+   <button type="button" id="undoEdit">↶ Скасувати зміну</button>
+   <button type="button" id="eraseEdit">⌫ Слово / виділене</button>
+   <button type="button" id="newLineEdit">↵ Новий рядок</button>
+  </div>
+  <p class="edit-cursor-note" id="cursorTip">Спочатку можеш збирати програму кнопками. Для точкового виправлення натисни всередині коду — з’явиться курсор.</p>
+ </div>
+ <div id="builder"></div>
+</div>
  <div class="toolbar"><button class="btn primary" id="check">▶ Перевірити програму</button><button class="btn" id="hint">💡 Підказка</button><button class="btn" id="clear">↺ Очистити рівень</button></div>
  <div class="feedback hidden" id="feedback" aria-live="polite"></div>
  <section class="execution hidden" id="executionResults" aria-live="polite" aria-label="Результати виконання програми">
@@ -185,18 +212,16 @@ function code(line){return '<div class="code">'+line+'</div>'}
 function renderChoice(l,b){
  const selected=b.value;
  const view='<span class="kw">if</span> '+(selected?'<span class="inline">'+escapeHTML(selected)+'</span>':'<span class="slot">Обери умову ↓</span>')+':\n    print("'+escapeHTML(l.yes)+'")\n<span class="kw">else:</span>\n    print("'+escapeHTML(l.no)+'")';
- return '<div class="work-title">✏️ Доповни готову програму</div>'+code(view)+'<div class="subtitle">Обери правильний вираз:</div><div class="chips">'+l.options.map(x=>chip(x,'choice',x,selected===x?'picked':'')).join('')+'</div>';
+ return '<div class="work-title">✏️ Доповни готову програму</div><div class="subtitle">Обери правильний вираз (після встановлення курсора кнопка вставляє текст на його місці):</div><div class="chips">'+l.options.map(x=>chip(x,'choice',x,selected===x?'picked':'')).join('')+'</div>';
 }
 function renderTags(l,b){
  const view='<span class="kw">if</span> '+(b.tokens.length?escapeHTML(b.tokens.join(' ')):'<span class="slot">Склади вираз ↓</span>')+':\n    print("'+escapeHTML(l.yes)+'")\n<span class="kw">else:</span>\n    print("'+escapeHTML(l.no)+'")';
- return '<div class="work-title">🧩 Конструктор логічного виразу</div>'+code(view)+'<div class="subtitle">Натискай теги зліва направо:</div><div class="chips">'+l.tokens.map(x=>chip(x,'token',x)).join('')+'</div><div class="chips" style="margin-top:9px">'+chip('⌫ Останній тег','undo','', 'control')+chip('Очистити вираз','clearTokens','','control')+'</div>';
+ return '<div class="work-title">🧩 Конструктор логічного виразу</div><div class="subtitle">Натискай теги зліва направо або постав курсор у коді й встав потрібний тег:</div><div class="chips">'+l.tokens.map(x=>chip(x,'token',x)).join('')+'</div><div class="chips" style="margin-top:9px">'+chip('⌫ Останній тег','undo','', 'control')+chip('Очистити вираз','clearTokens','','control')+'</div>';
 }
 function renderOrder(l,b){
- const currentBlocks=b.blocks.map((id,i)=>{const item=l.blocks.find(x=>x[0]===id);return '<div class="line"><small>'+(i+1)+'</small>'+chip(niceBlock(item?item[1]:''),'remove',id)+'</div>'}).join('');
- const selections=new Set(b.blocks);
+ const selections=b.manual?new Set():new Set(b.blocks);
  return '<div class="work-title">🧱 Склади програму з блоків</div>'+
- '<div class="work-guide">↳ означає 4 пробіли відступу перед print. Відступ додається автоматично.</div>'+
- '<div class="assemble">'+(currentBlocks||'<div class="placeholder">Поки що порожньо. Натискай блоки нижче, щоб додати рядки.</div>')+'</div>'+
+ '<div class="work-guide">↳ означає 4 пробіли перед print. До встановлення курсора блоки додаються в кінець програми, а після — саме у вибране місце в редакторі. Неправильний рядок можна виділити й замінити, не починаючи заново.</div>'+
  '<div class="subtitle">Доступні блоки (є зайві):</div><div class="chips">'+l.blocks.map(x=>chip(niceBlock(x[1]),'add',x[0],selections.has(x[0])?'picked':'',selections.has(x[0]))).join('')+'</div>';
 }
 function renderProgram(l,b){
@@ -204,7 +229,7 @@ function renderProgram(l,b){
  const act=name=>b.actions[name]?escapeHTML(b.actions[name]):'<span class="slot">Обери дію ↓</span>';
  const view='<span class="kw">if</span> '+(first?escapeHTML(first):'<span class="slot">Умова if</span>')+':\n    print("'+act('if')+'")\n<span class="kw">elif</span> '+(second?escapeHTML(second):'<span class="slot">Умова elif</span>')+':\n    print("'+act('elif')+'")\n<span class="kw">else:</span>\n    print("'+act('else')+'")';
  const tab=['if','elif'].map(which=>chip('Умова '+which,'focus',which,b.focus===which?'picked':'' )).join('');
- return '<div class="work-title">🚀 Збери мініпрограму з двох умов і трьох дій</div>'+code(view)+
+ return '<div class="work-title">🚀 Збери мініпрограму з двох умов і трьох дій</div>'+
  '<div class="subtitle">1. Обери, яку умову зараз складаєш:</div><div class="chips">'+tab+'</div>'+
  '<div class="subtitle">2. Теги для умови <strong>'+b.focus+'</strong>:</div><div class="chips">'+l.tokens.map(x=>chip(x,'token',x)).join('')+'</div>'+
  '<div class="chips" style="margin-top:9px">'+chip('⌫ Останній тег','undo','','control')+chip('Очистити цю умову','clearTokens','','control')+'</div>'+
@@ -234,6 +259,9 @@ function paint(){
  $('examples').innerHTML=l.tests.map((t,i)=>'<div class="case"><b>'+(i+1)+'.</b><code>'+escapeHTML(Object.entries(t.vars).map(([k,v])=>k+' = '+(v===true?'True':v===false?'False':v)).join(', '))+'</code>→ <span>'+escapeHTML(t.out)+'</span></div>').join('');
  $('workTitle').textContent=l.type==='program'?'Фінальна мініпрограма':l.type==='order'?'Порядок команд':'Логічна умова';
  $('builder').innerHTML=l.type==='choice'?renderChoice(l,b):l.type==='tags'?renderTags(l,b):l.type==='order'?renderOrder(l,b):renderProgram(l,b);
+ $('codeEditor').value=sourceFor(l,b);
+ $('cursorTip').textContent=b.manual?'✏️ Редагування: натискай кнопки нижче, щоб вставляти їх біля курсора.':'Торкнися коду, щоб поставити курсор і виправити тільки потрібне місце.';
+ $('cursorTip').classList.toggle('active',!!b.manual);
  $('feedback').className='feedback hidden';$('feedback').innerHTML='';
  $('executionResults').classList.add('hidden');$('executionList').innerHTML='';
  $('next').disabled=!passed;
@@ -241,9 +269,157 @@ function paint(){
  updateSync();
 }
 function changed(){passed=false;store();paint()}
+/* Редагування у потрібному місці коду з підтримкою курсора та undo.
+   Кнопки конструктора до натискання в редакторі працюють як раніше;
+   після — вставляють текст у позицію курсора, не знищуючи решту програми. */
+const editHistory=new Map();
+function historyFor(){
+ const key=String(state.step);
+ if(!editHistory.has(key))editHistory.set(key,[]);
+ return editHistory.get(key);
+}
+function rememberCode(source){
+ const history=historyFor();
+ if(history[history.length-1]!==source)history.push(source);
+ if(history.length>40)history.shift();
+ $('undoEdit').disabled=false;
+}
+function activateEditor(){
+ const b=entry();
+ if(!b.manual){
+  b.manual=true;
+  if(typeof b.draft!=='string')b.draft=$('codeEditor').value;
+  store();
+ }
+ $('cursorTip').textContent='✏️ Курсор активний: усі кнопки конструктора вставляють у вибране місце.';
+ $('cursorTip').classList.add('active');
+}
+function saveEditorChange(value,caret){
+ const b=entry();b.manual=true;b.draft=value;
+ b.caret=Number.isInteger(caret)?caret:0;
+ store();
+ passed=false;$('next').disabled=true;
+ const feedback=$('feedback');
+ feedback.className='feedback';
+ feedback.innerHTML='✏️ Код змінено. Перевір його ще раз, щоб побачити нові результати виконання.';
+ if(!$('executionResults').className.includes('hidden')){
+  $('executionResults').classList.add('hidden');
+ }
+}
+function caretPosition(){
+ const ed=$('codeEditor'),b=entry();
+ const start=Number.isInteger(ed.selectionStart)?ed.selectionStart:b.caret||0;
+ const end=Number.isInteger(ed.selectionEnd)?ed.selectionEnd:start;
+ return {start:Math.max(0,Math.min(ed.value.length,start)),end:Math.max(0,Math.min(ed.value.length,end))};
+}
+function applyEdit(next,pos,record=true){
+ const ed=$('codeEditor');
+ if(record)rememberCode(ed.value);
+ ed.value=next;
+ const newPos=Math.max(0,Math.min(next.length,pos));
+ ed.setSelectionRange(newPos,newPos);
+ saveEditorChange(next,newPos);
+ ed.focus({preventScroll:true});
+}
+function insertText(text,kind='token'){
+ const ed=$('codeEditor');
+ activateEditor();
+ const {start,end}=caretPosition(),original=ed.value;
+ let token=text;
+ const head=original.slice(0,start),tail=original.slice(end);
+ if(kind==='token'){
+  const previous=head.slice(-1),next=tail.slice(0,1);
+  const lead=/[\s(]/.test(previous)||!previous||token===')'||token==='('?false:true;
+  const trail=/[\s)]/.test(next)||!next||token==='('?false:token===')'?false:true;
+  if(lead)token=' '+token;
+  if(trail)token+=' ';
+ }
+ if(kind==='block'){
+  // Цілий блок вставляється як рядок у місці курсора.
+  // Розміщення всередині рядка автоматично переносить блок на новий рядок.
+  const startLine=head.lastIndexOf('\n')+1;
+  const beforeCurrent=head.slice(startLine);
+  const afterCurrent=tail.split('\n')[0];
+  if(beforeCurrent.trim())token='\n'+token;
+  else if(beforeCurrent.length)token=token.slice(Math.min(beforeCurrent.length,token.match(/^ */)?.[0].length||0));
+  if(afterCurrent.trim())token+='\n';
+  else if(tail&&tail[0]!=='\n'&&tail.trim())token+='\n';
+  // Додати розрив після вставленого рядка, якщо він не останній.
+  if(tail&&tail[0]==='\n'){}else if(!tail&&token&&!token.endsWith('\n'))token+='\n';
+ }
+ applyEdit(head+token+tail,start+token.length);
+}
+function removeNearCursor(){
+ const ed=$('codeEditor');activateEditor();
+ let {start,end}=caretPosition();
+ if(start===end){
+  if(!start)return;
+  const before=ed.value.slice(0,start),last=before.slice(-1);
+  if(last==='\n')start--;
+  else if(/\s/.test(last)){while(start>0&&/[ \t]/.test(ed.value[start-1]))start--}
+  else if(/[\w\u0400-\u04ff]/.test(last)){while(start>0&&/[\w\u0400-\u04ff]/.test(ed.value[start-1]))start--}
+  else start--;
+ }
+ applyEdit(ed.value.slice(0,start)+ed.value.slice(end),start);
+}
+function clearLineCondition(){
+ const ed=$('codeEditor');activateEditor();
+ const {start}=caretPosition(),raw=ed.value;
+ const begin=raw.lastIndexOf('\n',start-1)+1,endPosition=raw.indexOf('\n',start);
+ const end=endPosition===-1?raw.length:endPosition;
+ const line=raw.slice(begin,end),match=/^(\s*(?:if|elif)\s+)(.*?)(:\s*)$/.exec(line);
+ if(!match){$('cursorTip').textContent='Постав курсор у рядку if або elif, щоб очистити лише його умову.';return}
+ const newer=raw.slice(0,begin)+match[1]+match[3]+raw.slice(end);
+ applyEdit(newer,begin+match[1].length);
+}
+function undoManual(){
+ const history=historyFor();
+ if(history.length){
+  const previous=history.pop();
+  applyEdit(previous,Math.min(previous.length,entry().caret||previous.length),false);
+  $('undoEdit').disabled=history.length===0;
+ }
+}
+$('codeEditor').addEventListener('focus',activateEditor);
+$('codeEditor').addEventListener('click',()=>{const b=entry();b.caret=$('codeEditor').selectionStart;store()});
+$('codeEditor').addEventListener('keyup',()=>{const b=entry();b.caret=$('codeEditor').selectionStart;store()});
+$('codeEditor').addEventListener('input',e=>{
+ const previous=sourceFor(levels[state.step],entry());
+ if(previous!==e.target.value)rememberCode(previous);
+ saveEditorChange(e.target.value,e.target.selectionStart);
+});
+$('codeEditor').addEventListener('keydown',e=>{
+ if(e.key==='Tab'){e.preventDefault();insertText('    ','raw')}
+});
+$('undoEdit').onclick=undoManual;
+$('eraseEdit').onclick=removeNearCursor;
+$('newLineEdit').onclick=()=>{
+ const ed=$('codeEditor'),{start}=caretPosition(),line=ed.value.slice(ed.value.lastIndexOf('\n',start-1)+1,start);
+ const leading=line.match(/^\s*/)?.[0]||'';
+ insertText('\n'+(line.trim().endsWith(':')?'    ':leading),'raw');
+};
+
 $('builder').addEventListener('click',e=>{
  const btn=e.target.closest('button[data-action]');if(!btn||!$('builder').contains(btn))return;
  const l=levels[state.step],b=entry(),action=btn.dataset.action,value=btn.dataset.value;
+ if(b.manual){
+  if(action==='focus'){
+   b.focus=value;store();
+   const ed=$('codeEditor'),raw=ed.value,pattern=new RegExp('(?:^|\\n)'+value+'\\s*');
+   const match=pattern.exec(raw),pos=match?match.index+match[0].length:ed.selectionStart;
+   ed.focus({preventScroll:true});ed.setSelectionRange(pos,pos);
+   b.caret=pos;store();
+   $('cursorTip').textContent='Умова '+value+': тепер вставляй теги у встановлене місце.';
+   return;
+  }
+  if(action==='choice'||action==='token')insertText(value);
+  else if(action==='add'){const block=l.blocks.find(x=>x[0]===value);if(block)insertText(block[1],'block')}
+  else if(action==='undo')undoManual();
+  else if(action==='clearTokens')clearLineCondition();
+  else if(action.startsWith('action-'))insertText('print("'+value+'")','raw');
+  return;
+ }
+ const before=sourceFor(l,b);
  if(action==='choice')b.value=value;
  else if(action==='add'){if(b.blocks.length<(l.blocks.length===8?6:4)&&!b.blocks.includes(value))b.blocks.push(value)}
  else if(action==='remove')b.blocks=b.blocks.filter(x=>x!==value);
@@ -252,6 +428,7 @@ $('builder').addEventListener('click',e=>{
  else if(action==='undo'){const list=l.type==='program'?b.conditions[b.focus]:b.tokens;list.pop()}
  else if(action==='clearTokens'){if(l.type==='program')b.conditions[b.focus]=[];else b.tokens=[]}
  else if(action.startsWith('action-'))b.actions[action.slice(7)]=value;
+ if(before!==sourceFor(l,b))rememberCode(before);
  changed();
 });
 function tokenize(source){let pos=0,t=[],re=/\s*(>=|<=|==|!=|[><()]|\b(?:and|or|not|True|False)\b|[A-Za-z_][A-Za-z0-9_]*|[0-9]+)\s*/gy;while(pos<source.length){re.lastIndex=pos;const m=re.exec(source);if(!m)throw Error('Незрозумілий символ у логічному виразі біля: «'+source.slice(pos,pos+12)+'»');t.push(m[1]);pos=re.lastIndex}return t}
@@ -311,19 +488,22 @@ function showExecution(rows,error){
  (rows.length?'<div class="execution-summary">Підсумок: '+rows.filter(r=>r.ok).length+' із '+rows.length+' виконаних тестів дали очікуваний результат.</div>':'');
 }
 
-function sourceFor(l,b){
- if(l.type==='choice')return b.value?'if '+b.value+':\n    print("'+l.yes+'")\nelse:\n    print("'+l.no+'")':'';
+function generatedSource(l,b){
+ if(l.type==='choice')return 'if '+(b.value||'')+':\n    print("'+l.yes+'")\nelse:\n    print("'+l.no+'")';
  if(l.type==='tags')return 'if '+b.tokens.join(' ')+':\n    print("'+l.yes+'")\nelse:\n    print("'+l.no+'")';
  if(l.type==='order')return b.blocks.map(id=>l.blocks.find(x=>x[0]===id)?.[1]||'').join('\n');
  return 'if '+b.conditions.if.join(' ')+':\n    print("'+(b.actions.if||'')+'")\nelif '+b.conditions.elif.join(' ')+':\n    print("'+(b.actions.elif||'')+'")\nelse:\n    print("'+(b.actions.else||'')+'")';
 }
+function sourceFor(l,b){return typeof b.draft==='string'?b.draft:generatedSource(l,b)}
 function check(){
  const l=levels[state.step],b=entry(),el=$('feedback');state.checks++;store();
  let program;try{
-  if(l.type==='choice'&&!b.value)throw Error('Спочатку обери умову кнопкою.');
-  if(l.type==='tags'&&!b.tokens.length)throw Error('Склади вираз з тегів.');
-  if(l.type==='order'&&b.blocks.length!==(l.blocks.length===8?6:4))throw Error('Збери всі рядки програми в правильному порядку.');
-  if(l.type==='program'&&(!b.conditions.if.length||!b.conditions.elif.length||!b.actions.if||!b.actions.elif||!b.actions.else))throw Error('Склади обидві умови й обери три дії.');
+  if(!b.manual){
+   if(l.type==='choice'&&!b.value)throw Error('Спочатку обери умову кнопкою.');
+   if(l.type==='tags'&&!b.tokens.length)throw Error('Склади вираз з тегів.');
+   if(l.type==='order'&&b.blocks.length!==(l.blocks.length===8?6:4))throw Error('Збери всі рядки програми в правильному порядку.');
+   if(l.type==='program'&&(!b.conditions.if.length||!b.conditions.elif.length||!b.actions.if||!b.actions.elif||!b.actions.else))throw Error('Склади обидві умови й обери три дії.');
+  }
   program=compile(sourceFor(l,b));
  }catch(e){state.misses++;state.levelMisses++;store();passed=false;$('next').disabled=true;el.className='feedback bad';el.textContent='⚠️ '+e.message;showExecution([],'Не вдалося запустити код: '+e.message);return}
  const rows=[];let fail='';
