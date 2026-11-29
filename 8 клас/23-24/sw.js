@@ -1,6 +1,6 @@
 /* 8 клас · Уроки 23–24 · офлайн-кеш гри та картки прогресу.
    Дані учнів зберігаються окремо в localStorage, не в кеші. */
-const CACHE='branching8-offline-20261129-v2';
+const CACHE='branching8-offline-20261129-v3';
 const RESOURCES=['./','./index.html','./progress/','./progress/index.html','./offline.js'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
