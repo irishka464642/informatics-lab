@@ -140,6 +140,7 @@ h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 9px;letter-spaci
 .teacher-note{color:#f6d9a5!important;font-size:11px!important;margin-top:9px!important}
 @media(max-width:640px){.teacher-levels{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.teacher-jump{font-size:11px}.teacher-panel{padding:10px}.teacher-tools button{flex:1;min-width:115px}.teacher-open{flex:1}}
 
+.choice-highlight{display:inline-block;border:1px solid #e3bd75;border-radius:8px;background:#51462e;color:#ffe4a0;padding:2px 8px;vertical-align:middle;font-weight:900}
 </style>
 </head>
 <body>
@@ -179,7 +180,7 @@ h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:6px 0 9px;letter-spaci
  <div class="alg"><strong>📋 Алгоритм виконання</strong><ol id="steps"></ol></div>
  <div class="preview"><strong>🧪 Дані для перевірки</strong><div id="examples"></div><small>Тренажер сам підставляє значення змінних. Нічого не потрібно друкувати.</small></div>
  <div class="workspace"><div class="work-title" id="workTitle"></div>
- <div class="editor-area">
+ <div class="editor-area" id="editorArea">
   <label for="codeEditor">✏️ Твоя програма — можна редагувати!</label>
   <p class="editor-tip">Після помилки <strong>торкнися коду в потрібному місці</strong>. Кнопки нижче вставлятимуть оператори, змінні чи блоки <strong>саме біля курсора</strong>, не стираючи решту програми. Можна також набирати текст клавіатурою.</p>
   <textarea id="codeEditor" class="code-editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="cursorTip" aria-label="Редактор Python-коду; поставте курсор і скористайтеся кнопками"></textarea>
@@ -276,9 +277,14 @@ function chip(label,action,value,cls='',disabled=false){return '<button type="bu
 function niceBlock(s){return s.startsWith('    ')?'↳  '+s.trim():s}
 function code(line){return '<div class="code">'+line+'</div>'}
 function renderChoice(l,b){
- const selected=b.value;
- const view='<span class="kw">if</span> '+(selected?'<span class="inline">'+escapeHTML(selected)+'</span>':'<span class="slot">Обери умову ↓</span>')+':\n    print("'+escapeHTML(l.yes)+'")\n<span class="kw">else:</span>\n    print("'+escapeHTML(l.no)+'")';
- return '<div class="work-title">✏️ Доповни готову програму</div><div class="subtitle">Обери правильний вираз: кнопка автоматично замінить умову після if і поставить двокрапку в кінці. Видаляти старий текст не потрібно.</div><div class="chips">'+l.options.map(x=>chip(x,'choice',x,selected===x?'picked':'')).join('')+'</div>';
+ // Готовий шаблон із підсвіченим полем. Жодного курсора для простих рівнів.
+ const oldExpression=typeof b.draft==='string'?repairMisplacedCondition(b.draft).split('\n')[0].match(/^\s*if\s+(.+):\s*$/)?.[1]:null;
+ const selected=b.value|| (l.options.includes(oldExpression)?oldExpression:null);
+ const slot=selected?'<span class="choice-highlight">'+escapeHTML(selected)+'</span>':'<span class="slot">Натисни варіант умови ↓</span>';
+ const view='<span class="kw">if</span> '+slot+':\n    print("'+escapeHTML(l.yes)+'")\n<span class="kw">else:</span>\n    print("'+escapeHTML(l.no)+'")';
+ return '<div class="work-title">✏️ Доповни готову програму</div>'+code(view)+
+ '<div class="subtitle">Натисни правильну умову — вона сама з’явиться у підсвіченому полі:</div>'+
+ '<div class="chips">'+l.options.map(x=>chip(x,'choice',x,selected===x?'picked':'')).join('')+'</div>';
 }
 function renderTags(l,b){
  const view='<span class="kw">if</span> '+(b.tokens.length?escapeHTML(b.tokens.join(' ')):'<span class="slot">Склади вираз ↓</span>')+':\n    print("'+escapeHTML(l.yes)+'")\n<span class="kw">else:</span>\n    print("'+escapeHTML(l.no)+'")';
@@ -327,6 +333,7 @@ function paint(){
  $('examples').innerHTML=l.tests.map((t,i)=>'<div class="case"><b>'+(i+1)+'.</b><code>'+escapeHTML(Object.entries(t.vars).map(([k,v])=>k+' = '+(v===true?'True':v===false?'False':v)).join(', '))+'</code>→ <span>'+escapeHTML(t.out)+'</span></div>').join('');
  $('workTitle').textContent=l.type==='program'?'Фінальна мініпрограма':l.type==='order'?'Порядок команд':'Логічна умова';
  $('builder').innerHTML=l.type==='choice'?renderChoice(l,b):l.type==='tags'?renderTags(l,b):l.type==='order'?renderOrder(l,b):renderProgram(l,b);
+ $('editorArea').classList.toggle('hidden',l.type==='choice');
  if(typeof b.draft==='string'){const fixed=repairMisplacedCondition(b.draft);if(fixed!==b.draft){b.draft=fixed;store();}}
  $('codeEditor').value=sourceFor(l,b);
  $('cursorTip').textContent=b.manual?'✏️ Редагування: натискай кнопки нижче, щоб вставляти їх біля курсора.':'Торкнися коду, щоб поставити курсор і виправити тільки потрібне місце.';
@@ -501,6 +508,15 @@ $('newLineEdit').onclick=()=>{
 $('builder').addEventListener('click',e=>{
  const btn=e.target.closest('button[data-action]');if(!btn||!$('builder').contains(btn))return;
  const l=levels[state.step],b=entry(),action=btn.dataset.action,value=btn.dataset.value;
+ // На рівнях із готовим кодом кнопки одразу заповнюють підсвічене поле.
+ // Навіть стара чернетка з курсором не має впливати на ці кнопки.
+ if(l.type==='choice' && action==='choice'){
+  const previous=sourceFor(l,b);
+  b.value=value;b.manual=false;delete b.draft;
+  if(previous!==sourceFor(l,b))rememberCode(previous);
+  changed();
+  return;
+ }
  if(b.manual){
   if(action==='focus'){
    b.focus=value;store();
