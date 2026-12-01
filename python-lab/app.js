@@ -1,5 +1,6 @@
 "use strict";
-const $=id=>document.getElementById(id), q=new URLSearchParams(location.search), teacher=q.get("teacher")==="1";
+const $=id=>document.getElementById(id), q=new URLSearchParams(location.search), teacher=q.get("teacher")==="1" && prompt("Введіть код учителя:") === "Вова";
+if(q.get("teacher")==="1" && !teacher){q.delete("teacher");window.history.replaceState(null,"",location.pathname+(q.toString()?"?"+q.toString():""));}
 const visibleLessons=teacher?LESSONS:LESSONS.filter(l=>l.id==="11");
 const drafts={}, records={}, predictions={}, conclusions={}; let lesson,idx=0,busy=false,worker=null,cancel=null,started=Date.now(),history=[],reportText="";
 const key=()=>lesson.id+"-"+idx, task=()=>lesson.tasks[idx], record=()=>records[key()]??(records[key()]={checks:0,errors:0,hints:0,passed:0,total:task().tests.length,verified:false,experiment:false});
