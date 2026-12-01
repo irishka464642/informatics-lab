@@ -1,0 +1,6 @@
+const PREFIX="python-functions-starter-5-offline-", CACHE=PREFIX+"1.2", ASSETS=["./","./index.html"];
+const scope=new URL(self.registration.scope);
+const urls=ASSETS.map(x=>new URL(x,scope).href);
+self.addEventListener("install",event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.all(urls.map(async url=>{const r=await fetch(url,{cache:"reload",mode:"cors"});if(!r.ok)throw Error("Offline asset failed: "+url);await c.put(url,r)}));await self.skipWaiting()})()));
+self.addEventListener("activate",event=>event.waitUntil((async()=>{await Promise.all((await caches.keys()).filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
+self.addEventListener("fetch",event=>{const req=event.request;if(req.method!=="GET")return;const u=new URL(req.url);if(req.mode==="navigate"&&u.origin===scope.origin&&[scope.pathname,scope.pathname+"index.html"].includes(u.pathname)){event.respondWith((async()=>{const c=await caches.open(CACHE);try{const r=await fetch(req,{cache:"no-store"});if(!r.ok)throw Error("Navigation failed");await c.put(new URL("./",scope).href,r.clone());return r}catch(e){return await c.match(new URL("./",scope).href)||Response.error()}})());return}if(!urls.includes(u.href))return;event.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match(u.href)||fetch(req)})())});
