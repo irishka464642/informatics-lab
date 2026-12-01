@@ -1,4 +1,4 @@
-const PREFIX="python-functions-starter-5-offline-", CACHE=PREFIX+"1.7", ASSETS=["./","./index.html"];
+const PREFIX="python-functions-starter-5-offline-", CACHE=PREFIX+"1.8", ASSETS=["./","./index.html"];
 const scope=new URL(self.registration.scope);
 const urls=ASSETS.map(x=>new URL(x,scope).href);
 self.addEventListener("install",event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.all(urls.map(async url=>{const r=await fetch(url,{cache:"reload",mode:"cors"});if(!r.ok)throw Error("Offline asset failed: "+url);await c.put(url,r)}));await self.skipWaiting()})()));
