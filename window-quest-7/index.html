@@ -94,7 +94,7 @@ footer{text-align:center;color:#91a8cf;font-size:12px;padding:22px 0}
 <p class="lead center" id="finishName"></p>
 <div class="stat-grid"><div class="stat"><strong id="finishPoints"></strong><span>Бали з 12</span></div><div class="stat"><strong id="finishPercent"></strong><span>Правильні відповіді</span></div><div class="stat"><strong id="finishTime"></strong><span>Час (хв)</span></div></div>
 <div id="sendStatus" class="hint" role="status"></div>
-<div class="actions"><a class="secondary progress-link" href="./progress/">🏅 Мої результати</a><button class="primary" id="retrySendBtn" type="button">📤 Надіслати результат</button><button class="secondary" id="csvBtn" type="button">⬇ Зберегти CSV</button><button class="secondary" id="copyBtn" type="button">📋 Копіювати підсумок</button><button class="secondary" id="restartBtn" type="button">🔄 Нове проходження</button></div>
+<div class="actions"><a class="secondary progress-link" href="./progress/">🏅 Мої результати</a><button class="primary" id="retrySendBtn" type="button">📤 Повторити надсилання</button><button class="secondary" id="csvBtn" type="button">⬇ Зберегти CSV</button><button class="secondary" id="copyBtn" type="button">📋 Копіювати підсумок</button><button class="secondary" id="restartBtn" type="button">🔄 Нове проходження</button></div>
 <p class="small">У браузері результат зберігається локально. Якщо автоматичне надсилання вимкнено, CSV можна передати вчителю. Бал у квесті — навчальний результат, підсумкове оцінювання визначає вчитель.</p>
 </section>
 </main><footer>Віконні проєкти · Python / tkinter · 7 клас · Навчальна симуляція</footer>
@@ -121,6 +121,18 @@ const tasks=[
 {id:12,title:"Твій власний застосунок",type:"sim",prompt:"Налаштуй вікно з назвою «Мій перший застосунок», розміром 640×360 та фоном lightblue.",answer:"Мій перший застосунок|640x360|lightblue",why:"Заголовок, геометрія та фоновий колір — властивості вікна. Перегляд змінюється, коли ти їх налаштовуєш."}
 ];
 let state=null,order=[3,2,0,1];
+// Balanced correct-answer positions; stable for each attempt, including resume.
+function displayOptions(t){
+ const options=t.options.slice();
+ const seed=String(state.submissionId||"").split("").reduce((h,ch)=>(Math.imul(h,31)+ch.charCodeAt(0))>>>0,0);
+ if(t.type==="single"){
+  const distractors=options.filter(x=>x!==t.answer);
+  if((seed+t.id)%2)distractors.reverse();
+  distractors.splice((seed+t.id-1)%options.length,0,t.answer);
+  return distractors;
+ }
+ return options.map((v,i)=>({v,k:Math.imul((seed^(t.id*7919+i*104729))>>>0,2654435761)>>>0})).sort((a,b)=>a.k-b.k).map(x=>x.v);
+}
 function getSaved(){try{return JSON.parse(localStorage.getItem(STORAGE)||"null")}catch(_){return null}}
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(_){}}
 function start(e){e.preventDefault();const last=$("surname").value.trim(),first=$("firstname").value.trim();
@@ -130,6 +142,7 @@ function start(e){e.preventDefault();const last=$("surname").value.trim(),first=
 function render(){
  if(!state){show("welcome");return}
  if(state.finishedAt){renderFinish();return}
+ if(state.answers.length===tasks.length){finishQuest();return}
  const t=tasks[state.index];if(!t){finishQuest();return}
  show("game");$("studentLine").textContent=state.person.klass+" · "+state.person.first+" "+state.person.last;$("progressCount").textContent=(state.index+1)+" / "+tasks.length;
  $("progressFill").style.width=(100*state.index/tasks.length)+"%";$("missionTag").textContent="МІСІЯ "+String(t.id).padStart(2,"0")+" · 1 БАЛ";
@@ -137,7 +150,7 @@ function render(){
  const box=$("missionBody");box.replaceChildren();
  if(t.type==="single"||t.type==="multi"){
    const opts=document.createElement("div");opts.className="options";
-   t.options.forEach((option,i)=>{const label=document.createElement("label");label.className="option";const inp=document.createElement("input");
+   displayOptions(t).forEach((option,i)=>{const label=document.createElement("label");label.className="option";const inp=document.createElement("input");
      inp.type=t.type==="single"?"radio":"checkbox";inp.name="answer";inp.value=option;const span=document.createElement("span");span.textContent=option;label.append(inp,span);opts.append(label)});
    box.append(opts);
  }else if(t.type==="order"){
@@ -185,21 +198,22 @@ function check(){
  const t=tasks[state.index];if(state.feedback)return;const answer=selectedAnswer(t);
  if(answer===null){alert("Спочатку обери або введи відповідь.");return}
  const correct=answer===t.answer;state.answers.push({id:t.id,title:t.title,type:t.type,answer,correct});if(correct)state.score++;
- state.feedback={id:t.id,correct};save();showFeedback(correct,t);disableCurrent();$("checkBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");
+ state.feedback={id:t.id,correct};save();if(state.answers.length===tasks.length){finishQuest();return}showFeedback(correct,t);disableCurrent();$("checkBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");
  $("progressFill").style.width=100*(state.index+1)/tasks.length+"%";
 }
 function next(){state.index++;state.feedback=null;save();if(state.index>=tasks.length)finishQuest();else render()}
-function finishQuest(){state.finishedAt=Date.now();save();renderFinish();sendResult();}
+function finishQuest(){if(!state.finishedAt)state.finishedAt=Date.now();save();renderFinish();if(state.delivery!=="requested")sendResult();}
 function mins(){return Math.max(1,Math.ceil(((state.finishedAt||Date.now())-state.startedAt)/60000))}
 function renderFinish(){
  show("finish");$("finishTitle").textContent=state.score===12?"Ідеально! Усі місії виконано!":"Квест завершено!";
  $("finishName").textContent=state.person.first+" "+state.person.last+" · "+state.person.klass;
  $("finishPoints").textContent=state.score+"/12";$("finishPercent").textContent=Math.round(state.score/12*100)+"%";$("finishTime").textContent=mins();
  const enabled=ENDPOINT.startsWith("https://script.google.com/macros/s/")&&ENDPOINT.endsWith("/exec");
- $("retrySendBtn").disabled=!enabled;
+ $("retrySendBtn").disabled=!enabled||state.delivery==="sending"||state.delivery==="requested";$("restartBtn").disabled=state.delivery==="sending";
  if(!enabled){$("sendStatus").textContent="⚠️ Автоматичне надсилання ще не активовано. Результат збережений у цьому браузері; скористайся кнопкою «Зберегти CSV» або покажи підсумок учителю."}
  else if(state.delivery==="requested"){$("sendStatus").textContent="📤 Запит на запис надіслано. Остаточне підтвердження — рядок у Google Таблиці вчителя."}
- else if(state.delivery==="sending"){$("sendStatus").textContent="⏳ Надсилаємо результат…"}
+ else if(state.delivery==="sending"){$("sendStatus").textContent="⏳ Автоматично надсилаємо результат…"}
+ else if(state.delivery==="offline"){$("sendStatus").textContent="📴 Результат збережено локально. Надсилання повториться після відновлення зв’язку."}
  else{$("sendStatus").textContent="📡 Результат готовий до відправлення в таблицю."}
 }
 function payload(){return{type:"window-quest7",version:VERSION,submissionId:state.submissionId,student:{...state.person,group:"1"},points:state.score,total:tasks.length,durationSec:Math.max(0,Math.round((state.finishedAt-state.startedAt)/1000)),answers:state.answers}}
@@ -207,9 +221,9 @@ async function sendResult(){
  if(!state||!state.finishedAt)return;
  if(!(ENDPOINT.startsWith("https://script.google.com/macros/s/")&&ENDPOINT.endsWith("/exec"))){renderFinish();return}
  if(state.delivery==="sending")return;
- state.delivery="sending";save();renderFinish();
+ const sendingState=state;state.delivery="sending";save();renderFinish();
  try{await fetch(ENDPOINT,{method:"POST",mode:"no-cors",redirect:"follow",cache:"no-store",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(payload()),keepalive:true});
- state.delivery="requested";save()}catch(_){state.delivery="offline";save()}
+ if(state!==sendingState)return;state.delivery="requested";save()}catch(_){if(state!==sendingState)return;state.delivery="offline";save()}
  renderFinish();
  if(state.delivery==="offline")$("sendStatus").textContent="📴 Немає зв’язку. Результат зберігся локально — повтори надсилання після відновлення мережі."
 }
@@ -226,7 +240,7 @@ function restart(){if(!confirm("Почати нове проходження? П
 $("studentForm").addEventListener("submit",start);
 $("checkBtn").onclick=check;$("nextBtn").onclick=next;$("retrySendBtn").onclick=sendResult;$("csvBtn").onclick=downloadCsv;$("copyBtn").onclick=copyResult;$("restartBtn").onclick=restart;
 $("resumeBtn").onclick=()=>{const saved=getSaved();if(saved&&saved.person&&Array.isArray(saved.answers)&&Number.isInteger(saved.index)){state=saved;render();}else alert("Немає збереженого проходження.")};
-const saved=getSaved();if(saved&&saved.person&&Array.isArray(saved.answers)&&Number.isInteger(saved.index)){$("resumeBtn").classList.remove("hidden");if(saved.finishedAt){state=saved;renderFinish()}else{$("surname").value=saved.person.last;$("firstname").value=saved.person.first;$("klass").value=saved.person.klass}}
+const saved=getSaved();if(saved&&saved.person&&Array.isArray(saved.answers)&&Number.isInteger(saved.index)){$("resumeBtn").classList.remove("hidden");if(saved.finishedAt||saved.answers.length===tasks.length){state=saved;if(state.delivery==="sending")state.delivery="offline";finishQuest()}else{$("surname").value=saved.person.last;$("firstname").value=saved.person.first;$("klass").value=saved.person.klass}}
 window.addEventListener("online",()=>{if(state&&state.finishedAt&&state.delivery==="offline")sendResult()});
 </script>
 </body>
