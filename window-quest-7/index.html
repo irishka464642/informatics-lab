@@ -1,247 +1,71 @@
 <!doctype html>
-<html lang="uk">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10152b">
-<title>Віконний квест · Інформатика 7 клас</title>
-<style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#eaf1ff;background:#10152b}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 10% -10%,#283a77 0,transparent 38%),radial-gradient(circle at 90% 10%,#2c2d60 0,transparent 38%),#10152b}
-button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ce8e5;outline-offset:2px}
-.shell{width:min(100%,930px);margin:auto;padding:22px 16px 45px}
-header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}
-.brand{font-weight:900;letter-spacing:.03em;display:flex;align-items:center;gap:10px}
-.brand .logo{font-size:29px}.eyebrow{font-size:12px;color:#9bb0d8;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
-.pill{font-size:12px;border:1px solid #50638d;padding:8px 11px;border-radius:99px;color:#b9cfef;white-space:nowrap}
-.card{background:linear-gradient(145deg,rgba(29,40,71,.96),rgba(19,28,53,.98));border:1px solid #405075;border-radius:22px;box-shadow:0 20px 70px #040a2173;padding:clamp(19px,4vw,34px)}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.13;margin:8px 0 13px}h2{font-size:clamp(22px,3.4vw,31px);line-height:1.25;margin:12px 0}h3{font-size:18px;margin:0 0 10px}
-.lead{font-size:16px;color:#b7c8e9;line-height:1.6;max-width:650px}
-.hint{background:#202c4d;border:1px solid #40527c;border-radius:14px;padding:13px 16px;color:#cfdbf4;line-height:1.5;margin:17px 0}
-.hero-icon{font-size:56px;display:block;margin-top:7px}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0 16px}
-.field{display:flex;flex-direction:column;gap:7px;font-weight:700;font-size:13px;color:#d0ddfa}
-.field input,.field select{width:100%;background:#111a30;border:1px solid #61729b;color:white;border-radius:11px;padding:13px;min-height:49px}
-.actions{display:flex;gap:11px;flex-wrap:wrap;align-items:center;margin-top:20px}
-.primary,.secondary{border-radius:13px;border:0;padding:13px 20px;font-weight:900;min-height:48px}
-.primary{background:#64e5cd;color:#10243a;box-shadow:0 8px 28px #64e5cd2b}.primary:hover{background:#9bf5e5}
-.secondary{background:#2b385a;border:1px solid #5d7098;color:#f1f6ff}
-.primary[disabled]{opacity:.5;cursor:not-allowed}
-.small{font-size:13px;color:#aabddd;line-height:1.55}.hidden{display:none!important}
-.progress-top{display:flex;justify-content:space-between;gap:8px;color:#b8c9e7;font-size:14px}
-.bar{height:11px;border-radius:20px;background:#121a30;margin:13px 0 27px;overflow:hidden;border:1px solid #485774}.bar>div{height:100%;width:0;background:linear-gradient(90deg,#62d6cf,#a4e9aa);transition:width .25s}
-.question-label{color:#82e4dd;font-weight:900;font-size:13px;letter-spacing:.08em}
-.question{font-size:clamp(20px,3vw,27px);font-weight:800;line-height:1.4;margin:11px 0 18px}
-.options{display:grid;gap:11px}
-.option{display:flex;gap:12px;align-items:flex-start;background:#141e37;border:1px solid #46597e;border-radius:13px;padding:14px 16px;cursor:pointer}
-.option:has(input:checked){border-color:#66e7d4;background:#203950}
-.option input{width:20px;height:20px;accent-color:#64e5cd;flex-shrink:0;margin:2px 0}
-code,.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.95em;background:#10182c;padding:3px 5px;border-radius:5px;overflow-wrap:anywhere}
-.order{display:grid;gap:10px}.order-line{display:flex;align-items:center;gap:12px;background:#141e37;border:1px solid #4b5d84;padding:10px;border-radius:11px}
-.order-line code{flex:1;padding:7px 9px}.move{padding:7px 10px;border-radius:8px;background:#344465;color:white;border:0;font-weight:900}
-.feedback{margin-top:20px;border-radius:14px;padding:15px 17px;line-height:1.55;background:#273250;border:1px solid #697b9c}
-.feedback.good{border-color:#55d8a5;background:#173d3b}.feedback.bad{border-color:#edbe6a;background:#46362d}
-.window-preview{overflow:hidden;border-radius:12px;border:2px solid #7d92bb;box-shadow:0 12px 35px #0006;background:#dfe9f9;color:#151f35;margin:16px 0 20px}
-.win-titlebar{background:#ecf2fc;border-bottom:1px solid #8ca0c0;padding:9px 13px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
-.dots{display:flex;gap:5px;margin-right:7px}.dots i{width:11px;height:11px;border-radius:100%;background:#ef777a}.dots i:nth-child(2){background:#eac468}.dots i:nth-child(3){background:#6cce95}
-.win-body{min-height:120px;padding:22px;text-align:center;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px}
-.win-body span{font-size:30px}.win-body small{font-weight:800}
-.win-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.win-form .field:first-child{grid-column:span 2}
-.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:21px 0}
-.stat{background:#151f38;padding:15px;border:1px solid #415479;border-radius:14px;text-align:center}
-.stat strong{font-size:clamp(21px,4vw,30px);display:block;color:#78e5d8}.stat span{font-size:12px;color:#afc3e2}
-.result-big{font-size:64px;text-align:center;margin:15px}.center{text-align:center}
-.sep{border:0;border-top:1px solid #405275;margin:25px 0 17px}
-footer{text-align:center;color:#91a8cf;font-size:12px;padding:22px 0}
-@media(max-width:560px){.formgrid,.win-form{grid-template-columns:1fr}.win-form .field:first-child{grid-column:auto}.pill{display:none}.card{border-radius:17px}.shell{padding:13px 10px 30px}.stat-grid{gap:6px}.stat{padding:11px 5px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.progress-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px;white-space:nowrap;padding:10px 12px;min-height:42px}.progress-link:focus-visible{outline:3px solid #8ce8e5;outline-offset:2px}@media(max-width:560px){header{flex-wrap:wrap;gap:10px}.header-actions{justify-content:flex-start}.progress-link{font-size:12px}}
-</style>
-</head>
-<body>
-<div class="shell">
-<header><div class="brand"><span class="logo">🪟</span><div><div class="eyebrow">Інформатика · 7 клас</div><div>ВІКОННИЙ КВЕСТ</div></div></div><div class="header-actions"><span class="pill">12 місій · 12 балів</span><a class="secondary progress-link" href="./progress/">🏅 Мої результати</a></div></header>
-<main>
-<section id="welcome" class="card">
-<span class="hero-icon" aria-hidden="true">🧩</span>
-<div class="eyebrow">Місія: керувати вікном</div>
-<h1>Стань архітектором вікон!</h1>
-<p class="lead">Виконай 12 міні-місій про віконні проєкти Python: заголовок, розміри, кольори, події та обробники. Наприкінці створи налаштування власного вікна.</p>
-<div class="hint"><strong>Правила:</strong> 1 завдання = 1 бал; на кожне завдання одна перевірка. Після відповіді побачиш пояснення. Час орієнтовно 15–20 хвилин.</div>
-<form id="studentForm">
-<div class="formgrid">
-<label class="field">Прізвище<input id="surname" autocomplete="family-name" maxlength="50" required placeholder="Прізвище"></label>
-<label class="field">Ім’я<input id="firstname" autocomplete="given-name" maxlength="50" required placeholder="Ім’я"></label>
-<label class="field">Клас<select id="klass" required><option value="">Оберіть клас</option><option>7-А</option><option>7-Б</option><option>7-В</option></select></label>
-</div>
-<p class="small">Учитель отримає результати лише після налаштування приймача. Ім’я, клас і відповіді використовуються для перевірки навчальної роботи. Не вводь паролів або зайвих особистих даних.</p>
-<div class="actions"><button class="primary" type="submit">🚀 Почати квест</button><button class="secondary hidden" id="resumeBtn" type="button">↩ Продовжити</button></div>
-</form>
-</section>
-<section id="game" class="card hidden" aria-live="polite">
-<div class="progress-top"><span id="studentLine"></span><strong id="progressCount"></strong></div>
-<div class="bar" aria-label="Прогрес"><div id="progressFill"></div></div>
-<div class="question-label" id="missionTag"></div>
-<h2 id="missionTitle"></h2>
-<p id="missionQuestion" class="question"></p>
-<div id="missionBody"></div>
-<div id="feedback" class="feedback hidden" role="status"></div>
-<div class="actions"><button id="checkBtn" class="primary" type="button">Перевірити відповідь</button><button id="nextBtn" class="primary hidden" type="button">Наступна місія →</button></div>
-</section>
-<section id="finish" class="card hidden">
-<div class="result-big">🏆</div><div class="eyebrow center">Квест завершено</div>
-<h1 class="center" id="finishTitle">Усі 12 місій пройдено!</h1>
-<p class="lead center" id="finishName"></p>
-<div class="stat-grid"><div class="stat"><strong id="finishPoints"></strong><span>Бали з 12</span></div><div class="stat"><strong id="finishPercent"></strong><span>Правильні відповіді</span></div><div class="stat"><strong id="finishTime"></strong><span>Час (хв)</span></div></div>
-<div id="sendStatus" class="hint" role="status"></div>
-<div class="actions"><a class="secondary progress-link" href="./progress/">🏅 Мої результати</a><button class="primary" id="retrySendBtn" type="button">📤 Повторити надсилання</button><button class="secondary" id="csvBtn" type="button">⬇ Зберегти CSV</button><button class="secondary" id="copyBtn" type="button">📋 Копіювати підсумок</button><button class="secondary" id="restartBtn" type="button">🔄 Нове проходження</button></div>
-<p class="small">У браузері результат зберігається локально. Якщо автоматичне надсилання вимкнено, CSV можна передати вчителю. Бал у квесті — навчальний результат, підсумкове оцінювання визначає вчитель.</p>
-</section>
-</main><footer>Віконні проєкти · Python / tkinter · 7 клас · Навчальна симуляція</footer>
-</div>
-<script>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Віконний квест · 7 клас · tkinter</title><style>
+:root{color-scheme:dark;--bg:#0d292b;--panel:#1c2022;--bar:#252a2e;--black:#15191b;--line:#3b4244;--blue:#304cc9;--yellow:#ffcb3e;--green:#50ce88;--red:#ed7771;--text:#f2f1e9;--muted:#a8ada9;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(#244044 1px,transparent 1px) 0 0/19px 19px,var(--bg);min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}.app{max-width:1000px;margin:25px auto;border:1px solid #0a1115;background:var(--panel);box-shadow:7px 8px 0 #0004}.titlebar{background:var(--blue);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:850;font-size:14px}.squares{display:flex;gap:8px;flex-shrink:0}.squares i{display:block;width:19px;height:18px;border:1px solid #111;background:#eee}.squares i:last-child{background:#e36c5e}.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:10px 16px;background:var(--bar);border-bottom:1px solid var(--line)}.identity{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.xp{font-size:18px;font-weight:950}.gold{color:var(--yellow)}.muted{color:var(--muted);font-size:13px}.nav,.actions{display:flex;gap:10px;flex-wrap:wrap}.btn,.choice,.line,.pair{background:var(--black);color:var(--text);border:1px solid #080c0e;padding:12px 16px;font-weight:800;box-shadow:3px 3px #0a0d0f;min-height:45px}.btn.primary{background:var(--yellow);color:#111;box-shadow:3px 3px #715a24}.btn:hover,.choice:hover,.line:hover,.pair:hover{border-color:var(--yellow)}main{padding:clamp(18px,3.5vw,32px);min-height:310px}h1{font-size:clamp(32px,5vw,48px);line-height:1.12;margin:0 0 14px;font-weight:950}h2{font-size:clamp(23px,3vw,30px);margin:0;font-weight:900}h3{margin:0 0 10px}p{line-height:1.55;margin:12px 0 16px}.head{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px}.pips{display:flex;gap:5px;margin:12px 0}.pip{width:11px;height:11px;background:#111719;border:1px solid #0b1012}.pip.on{background:var(--yellow)}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}.levelcard{display:flex;align-items:flex-start;text-align:left;gap:12px;min-height:128px;background:var(--black);border:1px solid var(--line);color:var(--text);padding:14px;box-shadow:3px 3px #111}.num{background:var(--blue);font-weight:950;padding:9px 14px;font-size:20px}.levelcard strong{display:block;margin-bottom:5px}.stars{font-size:26px;color:var(--yellow);letter-spacing:2px;margin-top:6px}.bigstars{font-size:44px}.fields{display:grid;grid-template-columns:1fr 1fr .7fr;gap:12px;margin:22px 0}.fields label{display:flex;flex-direction:column;gap:7px;font-weight:750}.fields input,.fields select,.code select{background:#22282b;color:var(--text);border:1px solid #5269bb;padding:10px;min-width:0}.twowin{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.well{background:var(--bar);border:1px solid var(--line);padding:12px;min-width:0;overflow:hidden}.well>strong{display:block;color:var(--muted);font-size:13px;margin-bottom:10px}.window{border:1px solid #111;background:#eee;color:#111;box-shadow:4px 4px 0 #0006;max-width:100%;overflow:hidden}.winbar{background:#fafafa;color:#111;display:flex;justify-content:space-between;align-items:center;padding:4px 7px;font-size:12px;font-weight:800;border-bottom:1px solid #222;min-height:23px}.winbar .squares{gap:4px}.winbar .squares i{width:14px;height:12px}.winbody{width:100%;min-height:75px}.code{background:var(--black);border:1px solid var(--line);padding:14px;font:14px/2.2 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.code select{padding:6px;max-width:100%;font:inherit;line-height:1.1}.feedback{min-height:24px;margin:13px 0;font-weight:750}.good{color:var(--green)}.bad{color:var(--red)}.pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.paircol{display:grid;gap:8px;align-content:start}.pair,.line{width:100%;text-align:left;box-shadow:none;border:1px solid var(--line);font-weight:600;overflow-wrap:anywhere}.pair.codepair,.line,.choice{font-family:ui-monospace,Consolas,monospace}.pair.active{outline:2px solid var(--yellow)}.pair.matched,.line.found,.choice.right{background:#1b4835;border-color:var(--green);color:#d7ffdf;opacity:1}.pair.wrong,.line.wrong,.choice.wrong{background:#56292b;border-color:var(--red);color:#ffe0de;opacity:1}.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}.choice{overflow-wrap:anywhere;font-size:13px;padding:12px 7px}.timer{height:10px;background:#101416;border:1px solid #080b0e;max-width:440px;margin:10px 0}.timer i{height:100%;display:block;background:var(--yellow);width:100%;transition:width .1s linear}.eventwin{max-width:440px;width:100%;margin:10px 0}.scene{position:relative;height:220px;background:#fbf8ee;overflow:hidden;display:grid;place-items:center;color:#17191a}.keycap{border:1px solid #111;border-radius:8px;background:#fff;padding:18px 40px;font:850 20px ui-monospace,monospace;box-shadow:0 5px #777;animation:keypress 1.3s infinite}.mouse{position:absolute;bottom:15px;left:15px;width:46px;height:73px;border:2px solid #222;border-radius:24px;background:#e8e5dc;overflow:hidden}.mouse:after{content:"";position:absolute;left:0;right:0;top:29px;border-top:2px solid #222}.mouse:before{content:"";position:absolute;left:50%;top:0;height:30px;border-left:2px solid #222;z-index:2}.mouse .left,.mouse .right{position:absolute;top:0;height:29px;width:50%;background:#ffce40;animation:click 1.3s infinite}.mouse .right{right:0}.mouse.double .left{animation:doubleclick 1.3s infinite}.cursor{position:absolute;left:54%;top:46%;width:25px;height:31px;filter:drop-shadow(1px 1px 0 #111);z-index:1}.cursor.move{animation:move 2s infinite}.ring{position:absolute;left:53%;top:44%;height:34px;width:34px;border:3px solid #e6b92b;border-radius:50%;animation:ring 1.3s infinite}.ring.double{animation:doubleclick 1.3s infinite}.closing{animation:closepulse 1.3s infinite;background:#ef7162;color:#fff;border:1px solid #882b1b;padding:0 6px;font-weight:900}.closed{animation:closed 1.3s infinite}.stack{display:grid;gap:6px}.assembly{min-height:100px;background:var(--bar);border:1px dashed #5269bb;padding:10px;margin:13px 0}.line{white-space:pre-wrap;font-size:14px;min-height:36px;padding:9px}.line span{color:#999;margin-right:12px}.floatxp{position:fixed;z-index:10;top:65px;left:50%;color:var(--yellow);font-size:32px;font-weight:950;text-shadow:2px 2px #111;pointer-events:none;animation:floatup 1s ease-out forwards}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.stat{padding:15px;border:1px solid var(--line);background:var(--black)}.stat b{display:block;color:var(--yellow);font-size:clamp(22px,4vw,35px)}.progressrow{display:grid;grid-template-columns:1.5fr 1fr auto;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.smallbar{height:8px;background:#111}.smallbar i{display:block;height:100%;background:var(--yellow)}.demo{padding:12px;border:1px solid var(--line);margin:12px 0}.demobody{height:130px;background:#eee;color:#111;display:grid;place-items:center;cursor:pointer;outline-offset:-4px}.foot{padding:14px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}@keyframes click{0%,65%,100%{opacity:0}20%,45%{opacity:1}}@keyframes doubleclick{0%,35%,65%,100%{opacity:0}15%,48%{opacity:1}}@keyframes ring{0%,100%{opacity:0;transform:scale(.4)}25%{opacity:1}55%{opacity:0;transform:scale(1.8)}}@keyframes move{0%,100%{transform:translate(-100px,45px)}50%{transform:translate(90px,-65px)}}@keyframes keypress{0%,70%,100%{transform:translateY(0);box-shadow:0 5px #777}25%,50%{transform:translateY(5px);box-shadow:none;background:#ffdf75}}@keyframes closepulse{0%,100%{background:#ef7162}40%{background:#ffcb3e}}@keyframes closed{0%,40%,100%{opacity:1}60%,80%{opacity:.25}}@keyframes floatup{to{transform:translate(-30px,-45px);opacity:0}}@media(max-width:650px){.app{margin:8px}.cards{grid-template-columns:1fr 1fr}.fields{grid-template-columns:1fr}.choices,.stats{grid-template-columns:1fr 1fr}.twowin{gap:7px}.well{padding:7px}.pair{padding:9px;font-size:12px}.progressrow{grid-template-columns:1fr auto}.progressrow .smallbar{grid-column:1/-1;grid-row:2}.titlebar{font-size:12px}.squares i{width:14px;height:14px}}@media(prefers-reduced-motion:reduce){.floatxp{animation:none}.timer i{transition:none}}
+</style></head><body><div class="app"><div class="titlebar"><span>Віконний квест · 7 клас · tkinter</span><span class="squares" aria-hidden="true"><i></i><i></i><i></i></span></div><header class="top" id="top" hidden><div class="identity"><span class="xp"><span class="gold">★</span> <span id="xp">0</span> XP</span><span class="muted" id="person"></span></div><div class="nav"><button class="btn" id="progressBtn">Прогрес</button><button class="btn" id="mapBtn">Карта рівнів</button></div></header><main id="main"></main><footer class="foot">Навчальна симуляція tkinter · Код не виконується інтерпретатором Python. Результат зберігається у цьому браузері.</footer></div><script>
 "use strict";
-const ENDPOINT="https://script.google.com/macros/s/AKfycbxzXs3dEufiFLtMaIqVKCY0BQZR7-jOlLrrC_SzswU0g8AicRK9VpdSy0IkxP95AgJYGg/exec";
-const VERSION="window-quest7-2026-v1";
-const STORAGE="window-quest7-progress-v1";
-const $=id=>document.getElementById(id);
-const show=id=>["welcome","game","finish"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
-const tasks=[
-{id:1,title:"Графічний інтерфейс",type:"single",prompt:"Що таке віконний проєкт?",options:["Програма з графічним інтерфейсом","Лише текст у консолі","Малюнок у текстовому документі"],answer:"Програма з графічним інтерфейсом",why:"Віконні проєкти мають графічне вікно, кнопки та інші елементи інтерфейсу."},
-{id:2,title:"Назва вікна",type:"single",prompt:"Яка команда задає заголовок вікна tkinter?",options:['root.title("Мій проєкт")','root.name("Мій проєкт")','root.text("Мій проєкт")'],answer:'root.title("Мій проєкт")',why:"Метод title() змінює назву у верхній частині вікна."},
-{id:3,title:"Розмір",type:"single",prompt:"Як установити розмір вікна 640 на 360 пікселів?",options:['root.geometry("640x360")','root.size(640,360)','root.geometry("640,360")'],answer:'root.geometry("640x360")',why:"У geometry() між шириною і висотою використовують латинську літеру x."},
-{id:4,title:"Колір",type:"single",prompt:"Як задати світло-блакитне тло головного вікна?",options:['root.configure(bg="lightblue")','root.title("lightblue")','root.geometry("lightblue")'],answer:'root.configure(bg="lightblue")',why:"Параметр bg відповідає за фоновий колір."},
-{id:5,title:"Зміна розміру",type:"single",prompt:"Який виклик забороняє змінювати ширину та висоту вікна?",options:["root.resizable(False, False)","root.resizable(True, True)","root.lock()"],answer:"root.resizable(False, False)",why:"resizable(False, False) вимикає зміну обох вимірів."},
-{id:6,title:"Клацання",type:"single",prompt:"Якою назвою в tkinter позначають натискання лівої кнопки миші?",options:["<Button-1>","<KeyPress>","<Motion>"],answer:"<Button-1>",why:"Подія <Button-1> — клацання лівою кнопкою миші."},
-{id:7,title:"Обробник події",type:"single",prompt:"Для чого у віконному проєкті потрібен обробник події?",options:["Функція, яку викликають після події","Щоб змінити роздільність екрана","Щоб обов’язково закрити програму"],answer:"Функція, яку викликають після події",why:"Наприклад, натискання миші може викликати функцію on_click(event)."},
-{id:8,title:"Прив'язування події",type:"single",prompt:"Як прив’язати клацання лівої кнопки миші до функції on_click?",options:['root.bind("<Button-1>", on_click)','root.title("<Button-1>")','root.geometry(on_click)'],answer:'root.bind("<Button-1>", on_click)',why:"bind() встановлює зв’язок між подією і функцією-обробником."},
-{id:9,title:"Життя вікна",type:"single",prompt:"Яка команда запускає цикл опрацювання подій вікна?",options:["root.mainloop()","root.begin()","root.print()"],answer:"root.mainloop()",why:"mainloop() забезпечує реакцію вікна на дії користувача."},
-{id:10,title:"Збери програму",type:"order",prompt:"Розташуй рядки коду в правильній послідовності, щоб створити вікно.",steps:["import tkinter as tk","root = tk.Tk()", 'root.title("Квест")',"root.mainloop()"],answer:"0,1,2,3",why:"Спочатку імпортуємо бібліотеку, потім створюємо вікно, задаємо властивості та запускаємо цикл подій."},
-{id:11,title:"Які бувають події?",type:"multi",prompt:"Познач усі реальні приклади подій tkinter.",options:["<Button-1>","<KeyPress>","<Motion>","title()","<Close>"],answer:"<Button-1>|<KeyPress>|<Motion>",why:"Клацання, натискання клавіші та переміщення миші — події. title() є методом, а <Close> тут не використовується як назва події."},
-{id:12,title:"Твій власний застосунок",type:"sim",prompt:"Налаштуй вікно з назвою «Мій перший застосунок», розміром 640×360 та фоном lightblue.",answer:"Мій перший застосунок|640x360|lightblue",why:"Заголовок, геометрія та фоновий колір — властивості вікна. Перегляд змінюється, коли ти їх налаштовуєш."}
-];
-let state=null,order=[3,2,0,1];
-// Balanced correct-answer positions; stable for each attempt, including resume.
-function displayOptions(t){
- const options=t.options.slice();
- const seed=String(state.submissionId||"").split("").reduce((h,ch)=>(Math.imul(h,31)+ch.charCodeAt(0))>>>0,0);
- if(t.type==="single"){
-  const distractors=options.filter(x=>x!==t.answer);
-  if((seed+t.id)%2)distractors.reverse();
-  distractors.splice((seed+t.id-1)%options.length,0,t.answer);
-  return distractors;
- }
- return options.map((v,i)=>({v,k:Math.imul((seed^(t.id*7919+i*104729))>>>0,2654435761)>>>0})).sort((a,b)=>a.k-b.k).map(x=>x.v);
-}
-function getSaved(){try{return JSON.parse(localStorage.getItem(STORAGE)||"null")}catch(_){return null}}
-function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(_){}}
-function start(e){e.preventDefault();const last=$("surname").value.trim(),first=$("firstname").value.trim();
- if(last.length<2||first.length<2){alert("Уведи ім’я і прізвище (щонайменше 2 символи).");return}
- state={person:{last,first,klass:$("klass").value,group:"1"},index:0,score:0,answers:[],startedAt:Date.now(),finishedAt:null,submissionId:(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)),feedback:null,delivery:"none"};
- save();render()}
-function render(){
- if(!state){show("welcome");return}
- if(state.finishedAt){renderFinish();return}
- if(state.answers.length===tasks.length){finishQuest();return}
- const t=tasks[state.index];if(!t){finishQuest();return}
- show("game");$("studentLine").textContent=state.person.klass+" · "+state.person.first+" "+state.person.last;$("progressCount").textContent=(state.index+1)+" / "+tasks.length;
- $("progressFill").style.width=(100*state.index/tasks.length)+"%";$("missionTag").textContent="МІСІЯ "+String(t.id).padStart(2,"0")+" · 1 БАЛ";
- $("missionTitle").textContent=t.title;$("missionQuestion").textContent=t.prompt;
- const box=$("missionBody");box.replaceChildren();
- if(t.type==="single"||t.type==="multi"){
-   const opts=document.createElement("div");opts.className="options";
-   displayOptions(t).forEach((option,i)=>{const label=document.createElement("label");label.className="option";const inp=document.createElement("input");
-     inp.type=t.type==="single"?"radio":"checkbox";inp.name="answer";inp.value=option;const span=document.createElement("span");span.textContent=option;label.append(inp,span);opts.append(label)});
-   box.append(opts);
- }else if(t.type==="order"){
-   const note=document.createElement("p");note.className="small";note.textContent="Пересувай рядки кнопками ↑ і ↓ до правильного порядку.";
-   const list=document.createElement("div");list.className="order";list.id="orderList";box.append(note,list);order=[3,2,0,1];drawOrder(t);
- }else if(t.type==="sim"){
-   const grid=document.createElement("div");grid.className="win-form";
-   const defs=[["Назва вікна","simTitle","text","Введи назву"],["Розміри","simSize","select",["Обери розмір","480x320","640x360","800x600"]],["Колір","simColor","select",["Обери колір","white","lightblue","lightgreen"]]];
-   defs.forEach(d=>{const label=document.createElement("label");label.className="field";label.textContent=d[0];
-     let input=d[2]==="text"?document.createElement("input"):document.createElement("select");input.id=d[1];
-     if(d[2]==="text"){input.maxLength=50;input.placeholder=d[3]}
-     else d[3].forEach((v,i)=>{const o=document.createElement("option");o.value=i===0?"":v;o.textContent=v;input.append(o)});
-     input.addEventListener("input",updateSim);input.addEventListener("change",updateSim);label.append(input);grid.append(label)});
-   const preview=document.createElement("div");preview.className="window-preview";preview.innerHTML='<div class="win-titlebar"><div class="dots"><i></i><i></i><i></i></div><span id="winTitle">Без назви</span></div><div class="win-body" id="winBody"><span>🪟</span><small id="winCaption">Оберіть властивості</small></div>';
-   box.append(grid,preview);updateSim();
- }
- const feedback=$("feedback");feedback.className="feedback hidden";feedback.textContent="";$("checkBtn").classList.remove("hidden");$("nextBtn").classList.add("hidden");
- if(state.feedback&&state.feedback.id===t.id){showFeedback(state.feedback.correct,t);$("checkBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");disableCurrent();}
- window.scrollTo({top:0,behavior:"smooth"});
-}
-function drawOrder(t){
- const list=$("orderList");list.replaceChildren();
- order.forEach((step,i)=>{const row=document.createElement("div");row.className="order-line";
- const code=document.createElement("code");code.textContent=t.steps[step];
- const up=document.createElement("button"),down=document.createElement("button");up.type=down.type="button";up.className=down.className="move";up.textContent="↑";down.textContent="↓";up.setAttribute("aria-label","Перемістити рядок вгору");down.setAttribute("aria-label","Перемістити рядок вниз");up.disabled=i===0;down.disabled=i===order.length-1;
- up.onclick=()=>{[order[i-1],order[i]]=[order[i],order[i-1]];drawOrder(t)};
- down.onclick=()=>{[order[i+1],order[i]]=[order[i],order[i+1]];drawOrder(t)};
- row.append(code,up,down);list.append(row)})
-}
-function updateSim(){
- if(!$("simTitle"))return;
- const title=$("simTitle").value.trim()||"Без назви",size=$("simSize").value,color=$("simColor").value;
- $("winTitle").textContent=title;$("winBody").style.backgroundColor=color||"#dfe9f9";$("winCaption").textContent=size?"Розміри: "+size:"Оберіть властивості";
-}
-function selectedAnswer(t){
- if(t.type==="single"){const x=document.querySelector('input[name="answer"]:checked');return x?x.value:null}
- if(t.type==="multi"){const a=Array.from(document.querySelectorAll('input[name="answer"]:checked')).map(x=>x.value);return a.length?a.sort().join("|"):null}
- if(t.type==="order")return order.join(",");
- if(t.type==="sim"){const title=$("simTitle").value.trim(),size=$("simSize").value,color=$("simColor").value;return title&&size&&color?title+"|"+size+"|"+color:null}
- return null
-}
-function disableCurrent(){document.querySelectorAll("#missionBody input,#missionBody select,#missionBody button").forEach(el=>el.disabled=true)}
-function showFeedback(correct,t){const el=$("feedback");el.className="feedback "+(correct?"good":"bad");el.textContent=(correct?"✅ Правильно! ":"💡 Пояснення: ")+t.why;}
-function check(){
- const t=tasks[state.index];if(state.feedback)return;const answer=selectedAnswer(t);
- if(answer===null){alert("Спочатку обери або введи відповідь.");return}
- const correct=answer===t.answer;state.answers.push({id:t.id,title:t.title,type:t.type,answer,correct});if(correct)state.score++;
- state.feedback={id:t.id,correct};save();if(state.answers.length===tasks.length){finishQuest();return}showFeedback(correct,t);disableCurrent();$("checkBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");
- $("progressFill").style.width=100*(state.index+1)/tasks.length+"%";
-}
-function next(){state.index++;state.feedback=null;save();if(state.index>=tasks.length)finishQuest();else render()}
-function finishQuest(){if(!state.finishedAt)state.finishedAt=Date.now();save();renderFinish();if(state.delivery!=="requested")sendResult();}
-function mins(){return Math.max(1,Math.ceil(((state.finishedAt||Date.now())-state.startedAt)/60000))}
-function renderFinish(){
- show("finish");$("finishTitle").textContent=state.score===12?"Ідеально! Усі місії виконано!":"Квест завершено!";
- $("finishName").textContent=state.person.first+" "+state.person.last+" · "+state.person.klass;
- $("finishPoints").textContent=state.score+"/12";$("finishPercent").textContent=Math.round(state.score/12*100)+"%";$("finishTime").textContent=mins();
- const enabled=ENDPOINT.startsWith("https://script.google.com/macros/s/")&&ENDPOINT.endsWith("/exec");
- $("retrySendBtn").disabled=!enabled||state.delivery==="sending"||state.delivery==="requested";$("restartBtn").disabled=state.delivery==="sending";
- if(!enabled){$("sendStatus").textContent="⚠️ Автоматичне надсилання ще не активовано. Результат збережений у цьому браузері; скористайся кнопкою «Зберегти CSV» або покажи підсумок учителю."}
- else if(state.delivery==="requested"){$("sendStatus").textContent="📤 Запит на запис надіслано. Остаточне підтвердження — рядок у Google Таблиці вчителя."}
- else if(state.delivery==="sending"){$("sendStatus").textContent="⏳ Автоматично надсилаємо результат…"}
- else if(state.delivery==="offline"){$("sendStatus").textContent="📴 Результат збережено локально. Надсилання повториться після відновлення зв’язку."}
- else{$("sendStatus").textContent="📡 Результат готовий до відправлення в таблицю."}
-}
-function payload(){return{type:"window-quest7",version:VERSION,submissionId:state.submissionId,student:{...state.person,group:"1"},points:state.score,total:tasks.length,durationSec:Math.max(0,Math.round((state.finishedAt-state.startedAt)/1000)),answers:state.answers}}
-async function sendResult(){
- if(!state||!state.finishedAt)return;
- if(!(ENDPOINT.startsWith("https://script.google.com/macros/s/")&&ENDPOINT.endsWith("/exec"))){renderFinish();return}
- if(state.delivery==="sending")return;
- const sendingState=state;state.delivery="sending";save();renderFinish();
- try{await fetch(ENDPOINT,{method:"POST",mode:"no-cors",redirect:"follow",cache:"no-store",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(payload()),keepalive:true});
- if(state!==sendingState)return;state.delivery="requested";save()}catch(_){if(state!==sendingState)return;state.delivery="offline";save()}
- renderFinish();
- if(state.delivery==="offline")$("sendStatus").textContent="📴 Немає зв’язку. Результат зберігся локально — повтори надсилання після відновлення мережі."
-}
-function downloadCsv(){
- const p=payload(),a=[["Клас","Прізвище","Ім'я","Бали","Максимум","Час (с)","ID спроби"],[p.student.klass,p.student.last,p.student.first,p.points,p.total,p.durationSec,p.submissionId]];
- const text="\uFEFF"+a.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")).join("\r\n");const blob=new Blob([text],{type:"text/csv;charset=utf-8"});
- const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="vikonnyi-kvest-7-result.csv";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
-}
-function copyResult(){const s=state.person;const value="Віконний квест · "+s.klass+" · "+s.last+" "+s.first+" · "+state.score+"/12 балів · "+mins()+" хв.";
- if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>$("sendStatus").textContent="✅ Підсумок скопійовано.").catch(()=>prompt("Скопіюйте рядок:",value))}
- else prompt("Скопіюйте рядок:",value);
-}
-function restart(){if(!confirm("Почати нове проходження? Поточний результат уже збережений лише на цьому пристрої."))return;state=null;try{localStorage.removeItem(STORAGE)}catch(_){};show("welcome")}
-$("studentForm").addEventListener("submit",start);
-$("checkBtn").onclick=check;$("nextBtn").onclick=next;$("retrySendBtn").onclick=sendResult;$("csvBtn").onclick=downloadCsv;$("copyBtn").onclick=copyResult;$("restartBtn").onclick=restart;
-$("resumeBtn").onclick=()=>{const saved=getSaved();if(saved&&saved.person&&Array.isArray(saved.answers)&&Number.isInteger(saved.index)){state=saved;render();}else alert("Немає збереженого проходження.")};
-const saved=getSaved();if(saved&&saved.person&&Array.isArray(saved.answers)&&Number.isInteger(saved.index)){$("resumeBtn").classList.remove("hidden");if(saved.finishedAt||saved.answers.length===tasks.length){state=saved;if(state.delivery==="sending")state.delivery="offline";finishQuest()}else{$("surname").value=saved.person.last;$("firstname").value=saved.person.first;$("klass").value=saved.person.klass}}
-window.addEventListener("online",()=>{if(state&&state.finishedAt&&state.delivery==="offline")sendResult()});
-</script>
-</body>
-</html>
+const ENDPOINT="https://script.google.com/macros/s/AKfycbxzXs3dEufiFLtMaIqVKCY0BQZR7-jOlLrrC_SzswU0g8AicRK9VpdSy0IkxP95AgJYGg/exec",KEY="window-quest7-retro-v2",VERSION="window-quest7-2026-v2";
+const NAMES=["Будівник вікна","Властивість ↔ код","Подієлов","Знайди баг","Збери програму"],DESC=["Налаштуй заголовок, розмір і колір за замовленням","Знайди пари: властивість і запис у коді","Розпізнай подію на швидкість","Знайди рядок з помилкою","Склади вікно з обробником події"],CAP=[90,60,200,90,90],COUNTS=[3,6,8,6,2],MAX=530;
+const $=id=>document.getElementById(id),M=$("main");const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);
+const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch{return null}};
+let S=read(),view="map",clock=null,deadline=0,sending=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function total(){return S?CAP.reduce((n,_,i)=>n+Math.max(S.best[i]?.xp||0,S.run?.level===i?S.run.xp:0),0):0}
+function bestTotal(){return S?S.best.reduce((n,b)=>n+(b?.xp||0),0):0}
+function rank(x){return x>=450?"Архітектор tkinter":x>=380?"Майстер подій":x>=270?"Розробник вікон":x>=150?"Стажер":"Новачок"}
+function grade(){return Math.max(1,Math.round(bestTotal()/MAX*12))}
+function finished(){return S&&S.best.every(b=>b&&b.completed)}
+function refresh(){if(!S)return;$("top").hidden=false;$("xp").textContent=total();$("person").textContent=S.student.last+" "+S.student.first+", "+S.student.klass+" · "+rank(total());}
+function stop(){clearInterval(clock);clock=null}
+function show(v){stop();view=v;refresh();window.scrollTo(0,0)}
+function award(n){S.run.xp+=n;save();refresh();if(n){const e=document.createElement("div");e.className="floatxp";e.textContent="+"+n+" XP";document.body.append(e);setTimeout(()=>e.remove(),1100)}}
+function stars(n){return "★".repeat(n)+"☆".repeat(3-n)}
+function button(text,id,primary=false){return '<button type="button" class="btn'+(primary?' primary':'')+'" id="'+id+'">'+esc(text)+'</button>'}
+function on(id,fn){const e=$(id);if(e)e.onclick=fn}
+function login(){show("login");$("top").hidden=true;M.innerHTML='<h1>Віконний квест</h1><p>П’ять рівнів про властивості вікна, події та їх обробники. Виконуй завдання, збирай XP і зірки!</p><form id="form"><div class="fields"><label>Прізвище<input id="last" required minlength="2" maxlength="50" autocomplete="family-name"></label><label>Ім’я<input id="first" required minlength="2" maxlength="50" autocomplete="given-name"></label><label>Клас<select id="klass" required><option value="">Обери клас</option><option>7-А</option><option>7-Б</option><option>7-В</option></select></label></div><p class="muted">Результати навчальної роботи надсилаються вчителю після завершення всіх рівнів. Не вводь паролів.</p><button class="btn primary">Почати квест</button></form>';$("form").onsubmit=e=>{e.preventDefault();let last=$("last").value.trim(),first=$("first").value.trim();if(last.length<2||first.length<2)return;S={student:{last,first,klass:$("klass").value},started:Date.now(),best:Array(5).fill(null),run:null,outbox:[],lastReport:null};save();map()}}
+function map(){if(!S)return login();show("map");M.innerHTML='<h1>Віконний квест</h1><p class="muted">П’ять рівнів відкриваються по черзі. У загальний рахунок іде найкращий результат кожного рівня.</p><div class="cards">'+NAMES.map((n,i)=>{const b=S.best[i],open=i===0||S.best[i-1]?.completed;return '<button class="levelcard" data-level="'+i+'" '+(!open?'disabled':'')+'><span class="num">'+(i+1)+'</span><span><strong>'+esc(n)+'</strong><span class="muted">'+esc(DESC[i])+'</span><div class="stars">'+stars(b?.stars||0)+'</div><small class="muted">'+(b?b.xp+' XP':open?'Відкрито':'🔒 Закрито')+'</small></span></button>'}).join("")+'</div><div class="actions">'+button("Мій результат","my",true)+button("Почати заново","reset")+(S.run?button("Продовжити рівень","resume"):"")+'</div>';M.querySelectorAll("[data-level]").forEach(e=>e.onclick=()=>startLevel(+e.dataset.level));on("my",progress);on("resume",renderRun);on("reset",()=>{if(S.outbox.length&& !confirm("Є результати, надсилання яких ще не завершено. Почати заново?"))return;if(confirm("Почати заново? Локальний прогрес буде очищено.")){stop();S=null;try{localStorage.removeItem(KEY)}catch{}login()}})}
+const TITLES=["Магазин","Калькулятор","Гра","Щоденник","Редактор","Галерея","Погода","Музика","Планер"],SIZES=["300x200","320x160","220x260","260x180","180x240","340x220"],COLORS=["pink","lightblue","lightgreen","khaki","lavender","peachpuff","lightcyan","plum"];
+const PAIRS=[["Заголовок вікна","vikno.title()"],["Розмір і положення вікна","vikno.geometry()"],["Колір тла","vikno['bg']"],["Заборонити змінювати розмір мишею","vikno.resizable(False, False)"],["Найменший дозволений розмір","vikno.minsize()"],["Запустити головний цикл (вікно чекає подій)","vikno.mainloop()"]];
+const EVENTS=[["<Button-1>","Ліва кнопка миші","left"],["<Button-3>","Права кнопка миші","right"],["<Double-Button-1>","Подвійне клацання лівою кнопкою","double"],["<Motion>","Переміщення вказівника миші","move"],["<Key>","Натискання клавіші A","key"],["<space>","Натискання пробілу","space"],["<Return>","Натискання Enter","return"],["WM_DELETE_WINDOW","Закриття вікна","close"]];
+const I="from tkinter import *",W="vikno = Tk()",END="vikno.mainloop()";
+const BIND=(ev,fn)=>"vikno.bind('"+ev+"', "+fn+")";
+const BUGS=[
+[[I,W,"def klik(event):","    vikno['bg'] = 'red'",BIND("<Button-1>","klik()"),END],4,BIND("<Button-1>","klik"),"Передаємо функцію без круглих дужок, щоб вона виконалася під час події."],
+[[I,"vikno = tk()","vikno.title('Привіт')",END],1,W,"Python розрізняє великі й малі літери: вікно створює Tk()."],
+[[I,W,"def farba(event):","    vikno['bg'] = 'green'",BIND("Button-1","farba"),END],4,BIND("<Button-1>","farba"),"Назву події Button-1 записують у кутових дужках."],
+[[I,W,"def klik():","    vikno.title('Клік!')",BIND("<Button-1>","klik"),END],2,"def klik(event):","bind передає обробнику об’єкт події event."],
+[[I,W,"vikno.title('Гра')","vikno.geometry('400*300')",END],3,"vikno.geometry('400x300')","Між шириною і висотою має бути латинська x."],
+[[I,W,"vikno.['bg'] = 'pink'",END],2,"vikno['bg'] = 'pink'","Перед квадратними дужками крапка не ставиться."],
+[[I,W,"vikno.titel('Музика')",END],2,"vikno.title('Музика')","Метод заголовка називається title."],
+[[I,W,"vikno.geometry('300,200')","vikno.title('Гра')",END],2,"vikno.geometry('300x200')","Розміри відокремлюються символом x."],
+[[I,W,"vikno['background'] = 'notacolor'",END],2,"vikno['background'] = 'lightblue'","Потрібна справжня назва кольору tkinter."],
+[[I,W,"def klik(event)","    vikno['bg'] = 'red'",BIND("<Button-1>","klik"),END],2,"def klik(event):","Після заголовка функції потрібна двокрапка."],
+[[I,W,"def klik(event):","vikno['bg'] = 'red'",BIND("<Button-1>","klik"),END],3,"    vikno['bg'] = 'red'","Тіло функції має бути з відступом."],
+[[I,W,"vikno.title('Планер')","vikno.mainloop"],3,END,"Щоб викликати метод mainloop, потрібні дужки."],
+[[I,W,"vikno.resizable(false, false)",END],2,"vikno.resizable(False, False)","Логічні значення Python пишуть з великої літери."],
+[[I,W,"vikno.minsize('200x100')",END],2,"vikno.minsize(200, 100)","minsize отримує два числові аргументи."],
+[[I,W,"def klik(event):","    vikno.title('Клік')",BIND("<Button-1>","klikk"),END],4,BIND("<Button-1>","klik"),"Ім’я обробника повинно збігатися з назвою визначеної функції."]];
+function makeBuilder(){const titles=sh(TITLES).slice(0,3),sizes=sh(SIZES).slice(0,3),colors=sh(COLORS).slice(0,3);return titles.map((t,i)=>({target:[t,sizes[i],colors[i]],options:[sh([t,...sh(TITLES.filter(x=>x!==t)).slice(0,2)]),sh([sizes[i],...sh(SIZES.filter(x=>x!==sizes[i])).slice(0,2)]),sh([colors[i],...sh(COLORS.filter(x=>x!==colors[i])).slice(0,2)])]}))}
+function makeAssembly(){return sh([["Гра","green","<Button-1>","клацання лівою кнопкою миші"],["Редактор","lightblue","<Button-3>","клацання правою кнопкою миші"],["Музика","pink","<space>","натискання пробілу"],["Щоденник","yellow","<Return>","натискання Enter"],["Галерея","lightgreen","<Double-Button-1>","подвійне клацання лівою кнопкою"],["Планер","lavender","<Motion>","переміщення миші"]]).slice(0,2).map(([title,color,event,desc])=>{const lines=[I,W,"vikno.title('"+title+"')","def klik(event):","    vikno['bg'] = '"+color+"'",BIND(event,"klik"),END,BIND(event,"klik()")];return {title,color,event,desc,lines,pool:sh(lines.map((_,i)=>i))}})}
+function startLevel(i){if(S.run?.level===i)return renderRun();if(S.run&&!confirm("Перервати поточну спробу рівня? Завершені рекорди збережуться."))return;const run={level:i,round:0,xp:0,errors:0,roundErrors:0,done:false,feedback:"",streak:0};if(i===0)run.data=makeBuilder();if(i===1){run.data={left:sh([0,1,2,3,4,5]),right:sh([0,1,2,3,4,5])};run.matched=[];run.selected=null}if(i===2)run.data=sh(EVENTS).map(e=>({event:e,options:sh([e[0],...sh(EVENTS.filter(x=>x[0]!==e[0])).slice(0,3).map(x=>x[0])])}));if(i===3)run.data=sh(BUGS).slice(0,6);if(i===4){run.data=makeAssembly();run.selected=[]}S.run=run;save();renderRun()}
+function heading(r,n=COUNTS[r.level]){return '<div class="head"><h2>Рівень '+(r.level+1)+'. '+esc(NAMES[r.level])+'</h2><span class="muted">'+(r.level===1?'Пар знайдено: '+r.matched.length+' з 6':'Раунд '+Math.min(r.round+1,n)+' з '+n)+' · у рівні: <b id="levelXp">'+r.xp+'</b> XP</span></div><div class="pips">'+Array.from({length:n},(_,i)=>'<span class="pip '+(i<(r.level===1?r.matched.length:r.round+(r.done?1:0))?'on':'')+'"></span>').join("")+'</div>'}
+function feedback(text,good){const e=$("feedback");if(e){e.textContent=text;e.className="feedback "+(good?"good":"bad")}}
+function updateLevel(){const e=$("levelXp");if(e)e.textContent=S.run.xp;refresh()}
+function nextRound(){const r=S.run;if(!r||!r.done)return;if(r.round+1>=COUNTS[r.level])return completeLevel();r.round++;r.roundErrors=0;r.done=false;r.feedback="";delete r.values;delete r.chosen;delete r.eventAward;delete r.deadline;delete r.wrong;delete r.firstCorrect;if(r.level===4)r.selected=[];save();renderRun()}
+function renderRun(){if(!S?.run)return map();show("run");const r=S.run;if(r.level===0)builder(r);if(r.level===1)pairs(r);if(r.level===2)events(r);if(r.level===3)bugs(r);if(r.level===4)assembly(r)}
+function win(title,size,color){const [w,h]=size.split("x").map(Number);return '<div class="window" style="width:'+w+'px"><div class="winbar"><span>'+esc(title)+'</span><span class="squares"><i></i><i></i><i></i></span></div><div class="winbody" style="height:'+h+'px;background:'+esc(color)+'"></div></div>'}
+function builder(r){const d=r.data[r.round],v=r.values||["","",""];const sel=i=>'<select id="v'+i+'" aria-label="'+["Заголовок","Розмір","Колір"][i]+'" '+(r.done?'disabled':'')+'><option value="">…</option>'+d.options[i].map(x=>'<option '+(v[i]===x?'selected':'')+'>'+esc(x)+'</option>').join("")+'</select>';M.innerHTML=heading(r)+'<p>Клієнт замовив вікно. Обери значення властивостей у коді, щоб твоє вікно стало точно таким, як у замовленні.</p><div class="twowin"><div class="well"><strong>Замовлення клієнта</strong>'+win(...d.target)+'</div><div class="well"><strong>Твоє вікно</strong><div id="preview">'+win(...(r.values||["tk","200x220","#eeeeee"]))+'</div></div></div><div class="code">'+I+'<br><br>'+W+'<br>vikno.title(\''+sel(0)+'\')<br>vikno.geometry(\''+sel(1)+'\')<br>vikno[\'bg\'] = \''+sel(2)+'\'<br>'+END+'</div><div id="feedback" class="feedback '+(r.done?'good':'bad')+'">'+esc(r.feedback)+'</div><div class="actions">'+(r.done?button("Наступне замовлення","next",true):button("Запустити програму","run",true))+'</div>';on("next",nextRound);on("run",()=>{const values=[0,1,2].map(i=>$("v"+i).value);if(values.some(x=>!x))return feedback("Обери всі три властивості.",false);r.values=values;$("preview").innerHTML=win(...values);if(values.every((x,i)=>x===d.target[i])){r.done=true;r.feedback="Вікно збігається з замовленням!";award(30);renderRun()}else{r.errors++;r.roundErrors++;r.feedback="Вікна ще відрізняються. Перевір заголовок, розмір і колір.";save();feedback(r.feedback,false)}})}
+function pairs(r){M.innerHTML=heading(r)+'<p>Знайди пари: що робить вікно ↔ як це записати в коді. Натисни опис ліворуч, потім код праворуч.</p><div class="pairgrid"><div class="paircol">'+r.data.left.map(i=>'<button class="pair '+(r.matched.includes(i)?'matched':r.selected===i?'active':'')+'" data-left="'+i+'" '+(r.matched.includes(i)?'disabled':'')+'>'+esc(PAIRS[i][0])+'</button>').join("")+'</div><div class="paircol">'+r.data.right.map(i=>'<button class="pair codepair '+(r.matched.includes(i)?'matched':'')+'" data-right="'+i+'" '+(r.matched.includes(i)?'disabled':'')+'>'+esc(PAIRS[i][1])+'</button>').join("")+'</div></div><div id="feedback" class="feedback">'+esc(r.feedback)+'</div>';M.querySelectorAll("[data-left]").forEach(e=>e.onclick=()=>{r.selected=+e.dataset.left;save();pairs(r)});M.querySelectorAll("[data-right]").forEach(e=>e.onclick=()=>{if(r.selected===null)return feedback("Спочатку обери опис ліворуч.",false);const i=+e.dataset.right;if(i===r.selected){r.matched.push(i);r.selected=null;r.feedback="Правильна пара!";award(10);if(r.matched.length===6)return completeLevel();pairs(r)}else{r.errors++;r.feedback="Це не пара. Спробуй ще.";save();e.classList.add("wrong");feedback(r.feedback,false);setTimeout(()=>e.classList.remove("wrong"),500)}})}
+function eventScene(e){const type=e[2];let body="";if(["key","space","return"].includes(type))body='<div class="keycap">'+({key:"A",space:"Пробіл",return:"Enter"}[type])+'</div>';else if(type==="close")body='<div class="muted" style="color:#444">Вікно зникає…</div>';else body='<div class="mouse '+(type==="double"?'double':'')+'">'+(type==="right"?'<i class="right"></i>':type==="move"?'':'<i class="left"></i>')+'</div>'+(type==="move"?'':'<i class="ring '+(type==="double"?'double':'')+'"></i>')+'<svg class="cursor '+(type==="move"?'move':'')+'" viewBox="0 0 25 31"><path d="M2 1 L2 24 L9 18 L15 29 L19 27 L13 16 L23 15 Z" fill="#fff" stroke="#111" stroke-width="1.5"/></svg>';return '<div class="window eventwin"><div class="winbar"><span>Подієлов</span><span class="squares"><i></i><i></i>'+(type==="close"?'<span class="closing">×</span>':'<i></i>')+'</span></div><div class="scene '+(type==="close"?'closed':'')+'" role="img" aria-label="'+esc(e[1])+'">'+body+'</div></div>'}
+function events(r){const d=r.data[r.round],e=d.event;M.innerHTML=heading(r)+'<p>Подивись, що користувач робить з вікном. Яку подію треба вказати в <code>bind</code> (або <code>protocol</code>)? Швидка відповідь дає більше XP.</p>'+eventScene(e)+'<div class="timer"><i id="timerFill"></i></div><div class="muted" id="timerText"></div><p class="muted">Серія: '+r.streak+'</p><div class="choices">'+d.options.map((v,i)=>'<button class="choice '+(r.done?(v===e[0]?'right':r.chosen===v?'wrong':''):'')+'" data-choice="'+i+'" '+(r.done?'disabled':'')+'>'+esc("'"+v+"'")+'</button>').join("")+'</div><div id="feedback" class="feedback '+(r.chosen===e[0]?'good':'bad')+'">'+esc(r.feedback)+'</div>'+(r.done?'<div class="code">'+esc(e[0]==="WM_DELETE_WINDOW"?"vikno.protocol('WM_DELETE_WINDOW', obrobnyk)":BIND(e[0],"obrobnyk"))+'</div>'+button("Наступна подія","next",true):"");on("next",nextRound);if(r.done){$("timerFill").style.width="0%";return}if(!r.deadline){r.deadline=Date.now()+15000;save()}deadline=r.deadline;const tick=()=>{if(view!=="run"||S?.run!==r)return stop();const left=Math.max(0,deadline-Date.now());$("timerFill").style.width=left/150+"%";$("timerText").textContent=Math.ceil(left/1000)+" с";if(left===0)answerEvent(r,null)};M.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>answerEvent(r,d.options[+b.dataset.choice]));clock=setInterval(tick,100);tick()}
+function answerEvent(r,v){if(r.done)return;stop();const e=r.data[r.round].event,ok=v===e[0],remaining=Math.max(0,r.deadline-Date.now());r.done=true;r.chosen=v;if(ok){r.streak++;const bonus=r.streak>=2?5:0,points=Math.min(25,10+Math.ceil(remaining/1500)+bonus);r.feedback="Так! +"+points+" XP"+(bonus?" (бонус за серію +5)":"");award(points)}else{r.streak=0;r.errors++;r.feedback=(v===null?"Час вичерпано. ":"Не зовсім. ")+e[1]+": "+e[0];save()}renderRun()}
+function bugs(r){const d=r.data[r.round];M.innerHTML=heading(r)+'<p>У програмі рівно один рядок з помилкою. Натисни на нього.</p><div class="stack">'+d[0].map((l,i)=>'<button class="line '+(r.done&&i===d[1]?'found':r.wrong?.includes(i)?'wrong':'')+'" data-line="'+i+'" '+(r.done||r.wrong?.includes(i)?'disabled':'')+'><span>'+(i+1)+'</span>'+esc(l)+'</button>').join("")+'</div><div id="feedback" class="feedback '+(r.done?'good':'bad')+'">'+esc(r.feedback)+'</div>'+(r.done?'<p>'+esc(d[3])+'</p><div class="code">'+esc(d[2])+'</div>'+button("Наступна програма","next",true):"");on("next",nextRound);M.querySelectorAll("[data-line]").forEach(b=>b.onclick=()=>{const i=+b.dataset.line;if(i===d[1]){r.done=true;r.feedback="Знайдено!";award(Math.max(5,15-5*r.roundErrors));renderRun()}else{r.errors++;r.roundErrors++;(r.wrong??=[]).push(i);r.feedback="Цей рядок правильний. Шукай далі.";save();renderRun()}})}
+function assembly(r){const d=r.data[r.round];M.innerHTML=heading(r)+'<p><b>Завдання:</b> Вікно із заголовком «'+esc(d.title)+'», тло якого стає <code>'+esc(d.color)+'</code> після '+esc(d.desc)+'. Склади програму з рядків. Один рядок зайвий — він з помилкою. Натисни рядок у програмі, щоб повернути його назад.</p><div class="assembly"><div class="stack">'+(r.selected.length?r.selected.map((i,j)=>'<button class="line" data-remove="'+j+'" '+(r.done?'disabled':'')+'><span>'+(j+1)+'</span>'+esc(d.lines[i])+'</button>').join(""):'<span class="muted">Натискай рядки нижче, щоб скласти програму</span>')+'</div></div><p class="muted">Рядки:</p><div class="stack">'+d.pool.filter(i=>!r.selected.includes(i)).map(i=>'<button class="line" data-add="'+i+'" '+(r.done?'disabled':'')+'>'+esc(d.lines[i])+'</button>').join("")+'</div><div id="feedback" class="feedback '+(r.done?'good':'bad')+'">'+esc(r.feedback)+'</div>'+(r.done?'<div class="demo"><p>Перевір дію обробника: '+esc(d.desc)+'. Для клавіш спочатку сфокусуй вікно.</p><div class="window" style="width:320px"><div class="winbar">'+esc(d.title)+'<span class="squares"><i></i><i></i><i></i></span></div><div class="demobody" id="demo" tabindex="0">Виконай потрібну дію</div></div></div>'+button(r.round===1?"Завершити рівень":"Наступна програма","next",true):button("Перевірити","check",true));M.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{r.selected.push(+b.dataset.add);save();assembly(r)});M.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{r.selected.splice(+b.dataset.remove,1);save();assembly(r)});on("check",()=>{const a=r.selected,pos=x=>a.indexOf(x);const ok=a.length===7&&[0,1,2,3,4,5,6].every(x=>a.includes(x))&&pos(0)===0&&pos(6)===6&&pos(1)<pos(2)&&pos(1)<pos(5)&&pos(3)+1===pos(4)&&pos(4)<pos(5);if(ok){r.done=true;r.feedback="Програму складено правильно!";award(Math.max(15,45-10*r.roundErrors));if(r.round===1){save();completeLevel();return}assembly(r)}else{r.errors++;r.roundErrors++;r.feedback=a.includes(7)?"Зайвий рядок містить klik() замість klik.":a.length!==7?"У програмі має бути сім рядків.":"Перевір імпорт, створення вікна, тіло функції, bind і mainloop.";save();feedback(r.feedback,false)}});on("next",nextRound);const demo=$("demo");if(demo){const change=()=>{demo.style.background=d.color;demo.textContent="Обробник спрацював!"};demo.addEventListener("click",()=>{if(d.event==="<Button-1>")change()});demo.addEventListener("dblclick",()=>{if(d.event==="<Double-Button-1>")change()});demo.addEventListener("contextmenu",e=>{e.preventDefault();if(d.event==="<Button-3>")change()});demo.addEventListener("mousemove",()=>{if(d.event==="<Motion>")change()});demo.addEventListener("keydown",e=>{if((d.event==="<space>"&&e.key===" ")||(d.event==="<Return>"&&e.key==="Enter")){e.preventDefault();change()}})}}
+function completeLevel(){const r=S.run,i=r.level;if(!r)return;const star=r.errors===0?3:r.errors<=2?2:1,old=S.best[i],result={id:i+1,title:NAMES[i],xp:r.xp,errors:r.errors,stars:star,completed:true},record=!old||result.xp>old.xp||(result.xp===old.xp&&result.errors<old.errors);if(record)S.best[i]=result;S.run=null;save();refresh();if(finished())queueReport();show("complete");M.innerHTML='<h1>Рівень '+(i+1)+' пройдено</h1><div class="stars bigstars">'+stars(star)+'</div><p>Зароблено: <b>'+r.xp+' XP</b> · помилок: <b>'+r.errors+'</b> · '+(record?'новий рекорд рівня':'найкращий результат збережено')+'</p>'+(finished()?'<p class="good">Усі 5 рівнів пройдено! Надсилання результату запускається автоматично.</p><p id="sync" class="muted"></p>':'')+'<div class="actions">'+(i<4?button("Рівень "+(i+2),"nextlevel",true):button("Мій результат","final",true))+button("Пройти ще раз","again")+button("Карта рівнів","back")+'</div>';on("nextlevel",()=>startLevel(i+1));on("again",()=>startLevel(i));on("back",map);on("final",progress);syncText()}
+function queueReport(){const signature=JSON.stringify(S.best);if(S.lastReport===signature)return;S.lastReport=signature;S.outbox.push({type:"window-quest7",version:VERSION,submissionId:uid(),student:S.student,durationSec:Math.round((Date.now()-S.started)/1000),levels:S.best.map(b=>({...b}))});save();send()}
+async function send(){if(!S||sending||!S.outbox.length||!navigator.onLine)return;const owner=S,report=S.outbox[0];sending=true;syncText();try{const response=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(report),redirect:"follow"});const data=await response.json();if(!response.ok||data.ok!==true)throw Error("receiver");if(S===owner){S.outbox.shift();save()}}catch(e){if(S===owner){S.lastError=String(e);save()}}finally{sending=false;syncText();if(S===owner&&S.outbox.length&&S.outbox[0]!==report)send()}}
+function syncText(){const e=$("sync");if(!e||!S)return;e.textContent=sending?"⏳ Надсилаємо результат…":S.outbox.length?"⚠ Результат збережено локально, але запис у таблиці ще не підтверджено. Повтори надсилання.":finished()?"✓ Результат підтверджено приймачем.":"Результат надійде після завершення всіх рівнів."}
+function progress(){if(!S)return login();show("progress");const count=S.best.filter(Boolean).length,star=S.best.reduce((n,b)=>n+(b?.stars||0),0),errors=S.best.reduce((n,b)=>n+(b?.errors||0),0);M.innerHTML='<h1>'+(finished()?'Мій результат':'Мій прогрес')+'</h1><p>'+esc(S.student.last+" "+S.student.first+" · "+S.student.klass)+' · '+rank(total())+'</p><div class="stats"><div class="stat"><b>'+total()+'/'+MAX+'</b>XP</div><div class="stat"><b>'+count+'/5</b>рівнів</div><div class="stat"><b>'+star+'/15</b>зірок</div><div class="stat"><b>'+(finished()?grade()+"/12":"—")+'</b>балів</div></div><p class="muted">Помилок у найкращих завершених спробах: '+errors+' · Час від початку: '+Math.floor((Date.now()-S.started)/60000)+' хв.</p>'+NAMES.map((n,i)=>{const b=S.best[i],x=Math.max(b?.xp||0,S.run?.level===i?S.run.xp:0);return '<div class="progressrow"><strong>'+esc(n)+'</strong><div class="smallbar"><i style="width:'+x/CAP[i]*100+'%"></i></div><span>'+x+'/'+CAP[i]+' XP · <span class="gold">'+stars(b?.stars||0)+'</span></span></div>'}).join("")+'<p id="sync" role="status"></p><div class="actions">'+button("Карта рівнів","back",true)+(S.run?button("Продовжити рівень","resume"):"")+button("Копіювати результат","copy")+button("Повторити надсилання","retry")+button("Зберегти CSV","csv")+'</div><p class="muted">Оцінка: округлення частки XP від 530 × 12, мінімум 1 після завершення. Картка доступна лише у цьому браузері.</p>';syncText();on("back",map);on("resume",renderRun);on("retry",send);on("copy",async()=>{const t=S.student.last+" "+S.student.first+" · "+S.student.klass+" · "+total()+"/"+MAX+" XP · "+count+"/5 рівнів · "+(finished()?grade()+"/12 балів":"у процесі");try{await navigator.clipboard.writeText(t);$("copy").textContent="Скопійовано"}catch{prompt("Скопіюй результат:",t)}});on("csv",()=>{const rows=[["Прізвище","Ім’я","Клас","XP","Зірки","Рівні","Бал"],[S.student.last,S.student.first,S.student.klass,total(),star,count,finished()?grade():""]];const safe=x=>{let s=String(x);if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const blob=new Blob(["\uFEFF"+rows.map(row=>row.map(safe).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="window-quest-result.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})}
+$("mapBtn").onclick=map;$("progressBtn").onclick=progress;window.addEventListener("online",send);window.addEventListener("hashchange",()=>{if(location.hash==="#progress")progress()});if(S?.student&&Array.isArray(S.best)&&S.best.length===5){if(!Array.isArray(S.outbox))S.outbox=[];if(location.hash==="#progress")progress();else map();if(finished())queueReport();send()}else{S=null;login()}
+</script></body></html>
