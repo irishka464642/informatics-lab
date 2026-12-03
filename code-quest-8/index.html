@@ -81,20 +81,21 @@ for(let l=0;l<2;l++){for(let n=0;n<2;n++){Object.assign(data[l][n],{title:intro[
 const JOURNAL_URL="https://script.google.com/macros/s/AKfycbzvbbCnwgogkdFa8CRKy6lpWtMJU9--KOcLwV3F6MtBQfRRDjtdrpQFXfjeluU2JijC9Q/exec";
 let journalBusy=false,journalMessage="";
 function journalStatus(){const e=$("journalStatus");if(e)e.textContent=teacher?"Демонстрація: журнал вимкнено":journalBusy?"⏳ Надсилання до журналу…":journalMessage||(S.outbox?.length?"⚠ Є ненадіслані результати.":"Результати надсилаються після кожного рівня.");}
-function journalQueue(l,n){
+function journalQueue(l,n,defer=false){
  if(teacher||!S.student)return;
  const st=S.student,b=S.done[l+"-"+n];if(!b)return;
  S.sessionId=S.sessionId||("cq8-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
  S.outbox=S.outbox||[];
  const errors=i=>(S.errors?.[l+"-"+i]||0)+(S.tries?.[l+"-"+i]?Math.max(0,S.tries[l+"-"+i]-1):0);
- const completed=data[l].map((_,i)=>i).filter(i=>S.done[l+"-"+i]);
+ const completed=data[l].map((_,i)=>i).filter(i=>i<=n&&S.done[l+"-"+i]);
  const eventId=S.sessionId+"-"+(l+1)+"-"+(n+1);
- if(S.outbox.some(x=>x.eventId===eventId))return;
+ if(S.sentEvents?.[eventId]||S.outbox.some(x=>x.eventId===eventId))return;
  const firstname=st.first||st.name.trim().split(/\s+/)[0],surname=st.last||st.name.trim().split(/\s+/).slice(1).join(" ");
  const points=completed.reduce((sum,i)=>sum+S.done[l+"-"+i].xp,0);
  S.outbox.push({eventId,sessionId:S.sessionId,firstname,surname,klass:st.klass,group:"—",lessonDate:st.klass==="8-Б"?"2026-12-07":"2026-12-04",lessonId:String(25+l),gameTitle:"CODE QUEST — "+names[l],taskNo:String(n+1)+" · "+data[l][n].title,progress:completed.length,maxProgress:10,score:Math.round(points/1100*10000)/100,maxScore:100,firstTry:completed.filter(i=>errors(i)===0).length,questionMisses:Math.min(500,errors(n)),totalMisses:Math.min(10000,Array.from({length:10},(_,i)=>Math.min(500,errors(i))).reduce((a,b)=>a+b,0))});
- save();journalSend();
+ save();if(!defer)journalSend();
 }
+function journalRecover(){if(teacher||!S.student)return;for(let l=0;l<2;l++)for(let n=0;n<10;n++)if(S.done[l+"-"+n])journalQueue(l,n,true);journalSend();}
 async function journalSend(){
  if(teacher||journalBusy||!S.outbox?.length)return;
  const owner=S;journalBusy=true;journalStatus();
@@ -103,12 +104,12 @@ async function journalSend(){
  const payload=owner.outbox[0];
  const response=await fetch(JOURNAL_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(payload),redirect:"follow",cache:"no-store"});
  const result=await response.json();
- if(!response.ok||result.ok!==true)throw Error("Запис не підтверджено");
- owner.outbox.shift();
+ if(!response.ok||result.ok!==true)throw Error(result.error||("HTTP "+response.status));
+ owner.outbox.shift();owner.sentEvents=owner.sentEvents||{};owner.sentEvents[payload.eventId]=true;
  if(S===owner)save();else if(teacher&&backup===owner)try{localStorage.setItem(KEY,JSON.stringify(owner))}catch{}
  journalMessage="✓ Останній результат підтверджено журналом.";
  }
- }catch(e){journalMessage="⚠ Запис не підтверджено. Результат у черзі; натисни «Повторити»."}
+ }catch(e){journalMessage="⚠ Запис не підтверджено: "+String(e.message||e)+". У черзі: "+owner.outbox.length+". Натисни «Повторити»."}
  finally{journalBusy=false;journalStatus()}
 }
 window.addEventListener("online",journalSend);
@@ -124,7 +125,7 @@ function penalty(){const k=key();if(S.done[k])return "Рівень уже зар
 function award(){const k=key();if(!S.done[k]){const base=level===9?200:100,loss=Math.min(base/2,(S.hints[k]?20:0)+(S.errors?.[k]||0)*10),points=base-loss,stars=loss===0?3:loss<base/2?2:1;S.done[k]={stars,xp:points};save();journalQueue(lesson,level);const f=document.createElement("div");f.className="float";f.textContent="+"+points+" XP";document.body.append(f);setTimeout(()=>f.remove(),1300)}hud();$("next").disabled=false;$("feedback").className="notice good";$("feedback").textContent="★ Місію виконано! Усі необхідні тести пройдено."}
 function report(){stop();view="report";hud();if(!S.student&&!teacher)return login();M.innerHTML='<section class="panel hero"><div class="tag">ПЕРСОНАЛЬНА КАРТКА</div><h1>🏆 '+esc(rank())+'</h1><p>'+esc(S.student?.name||"Учитель")+' · '+esc(S.student?.klass||"")+' · '+xp()+' XP</p></section><section class="panel"><table><thead><tr><th>Місія</th><th>Рівні</th><th>XP</th></tr></thead><tbody>'+data.map((a,l)=>'<tr><td>'+names[l]+'</td><td>'+a.filter((_,n)=>done(l,n)).length+'/10</td><td>'+a.reduce((s,_,n)=>s+(done(l,n)?.xp||0),0)+'</td></tr>').join("")+'</tbody></table><p class="muted">Звіт містить результати проходження. До журналу надсилається прогрес кожної місії та відсоток від її максимальних 1100 XP. Учитель може окремо перевірити самостійні роботи.</p><div class="row"><button id="download">Завантажити звіт</button><button id="programs" class="alt">Завантажити код босів</button><button id="reset" class="alt">Почати заново</button></div></section>';$("download").onclick=()=>download("code-quest-report.txt",["CODE QUEST",S.student?.name,S.student?.klass,"XP: "+xp(),...data.flatMap((a,l)=>a.map((d,n)=>names[l]+" "+(n+1)+": "+d.title+" — "+(done(l,n)?done(l,n).xp+" XP":"не пройдено")))].join("\n"));$("programs").onclick=()=>download("code-quest-bosses.txt",data.map((_,l)=>"# "+names[l]+"\n"+(S.draft[l+"-9"]||"Не виконано")).join("\n\n"));$("reset").onclick=()=>{if(confirm(S.outbox?.length?"Є результати, не підтверджені журналом. Очистити їх разом із прогресом?":"Очистити локальні результати?")){S=fresh();save();login()}}}
 function download(name,text){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-$("mapBtn").onclick=map;$("reportBtn").onclick=report;$("teacherBtn").onclick=()=>{if(teacher){teacher=false;S=backup||fresh();backup=null;map()}else if(prompt("Код учителя")==="Вова"){backup=S;teacher=true;S=fresh();S.student={name:"Учитель",klass:"Демонстрація"};map()}else alert("Неправильний код")};
+$("mapBtn").onclick=map;$("reportBtn").onclick=report;$("teacherBtn").onclick=()=>{if(teacher){teacher=false;S=backup||fresh();backup=null;map();journalRecover()}else if(prompt("Код учителя")==="Вова"){backup=S;teacher=true;S=fresh();S.student={name:"Учитель",klass:"Демонстрація"};map()}else alert("Неправильний код")};
 </script><script type="text/plain" id="adapter">
 import sys, types, json, traceback, contextlib, io
 tk = types.ModuleType("tkinter")
@@ -247,5 +248,5 @@ function send(payload,callback){if(!activeWorker){const url=URL.createObjectURL(
 function showWindow(s){if(!s)return;$("winTitle").textContent=s.title;const w=$("window");w.replaceChildren();s.widgets.forEach(x=>{let el;if(x.type==="Label"){el=document.createElement("div");el.className="output";el.textContent=x.text}else if(x.type==="Button"){el=document.createElement("button");el.textContent=x.text;el.onclick=()=>uiEvent(x.id,null)}else if(x.type==="Checkbutton"||x.type==="Radiobutton"){el=document.createElement("label");let input=document.createElement("input");input.type=x.type==="Checkbutton"?"checkbox":"radio";input.name="v"+x.var;input.checked=x.type==="Checkbutton"?Boolean(x.state):x.state===x.value;input.onchange=()=>uiEvent(x.id,input.checked);el.append(input,document.createTextNode(x.text))}if(el)w.append(el)})}
 function uiEvent(id,value){if(waiting||!activeWorker)return;send({op:"event",id,value},r=>{if(r.error){$("runtime").textContent=r.error;return}showWindow(r.snapshot)})}
 function run(test){if(waiting&&activeWorker){activeWorker.terminate();activeWorker=null;waiting=false}const d=data[lesson][level],code=$("code").value,k=key();S.draft[k]=code;save();$("runtime").textContent="Запуск Python… Перший запуск може бути довшим.";$("run").disabled=$("testsBtn").disabled=true;send({op:test?"tests":"run",code,tests:d.tests,typ:lesson,labels:d.labels},r=>{$("run").disabled=$("testsBtn").disabled=false;if(r.error){$("runtime").className="notice bad";$("runtime").textContent=r.error;return}$("runtime").className="notice good";$("runtime").textContent="✓ Python виконав код";showWindow(r.snapshot);if(test){S.tries[k]=(S.tries[k]||0)+1;save();$("tests").innerHTML=r.results.map((x,i)=>{let t=d.tests[i],label=t.choices===null?"Початковий стан":lesson===0?d.labels.filter((_,j)=>t.choices[j]).join(" + ")||"Нічого не вибрано":d.labels[t.choices[0]];return '<div class="test '+(x.ok?'pass':'fail')+'">'+(x.ok?'✓':'✗')+' '+esc(label)+' · очікуємо '+esc(t.want)+' · отримали '+esc(x.actual)+'</div>'}).join("");if(r.results.every(x=>x.ok))award();else{$("feedback").className="notice bad";$("feedback").textContent="Виправ код і повтори тести. Спроби необмежені."}}})}
-$("journalRetry").onclick=journalSend;if(S.student)map();else login();journalStatus();journalSend();
+$("journalRetry").onclick=journalRecover;if(S.student)map();else login();journalStatus();journalRecover();
 </script></html>
