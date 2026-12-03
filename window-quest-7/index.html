@@ -55,11 +55,12 @@ code,.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:
 footer{text-align:center;color:#91a8cf;font-size:12px;padding:22px 0}
 @media(max-width:560px){.formgrid,.win-form{grid-template-columns:1fr}.win-form .field:first-child{grid-column:auto}.pill{display:none}.card{border-radius:17px}.shell{padding:13px 10px 30px}.stat-grid{gap:6px}.stat{padding:11px 5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.progress-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px;white-space:nowrap;padding:10px 12px;min-height:42px}.progress-link:focus-visible{outline:3px solid #8ce8e5;outline-offset:2px}@media(max-width:560px){header{flex-wrap:wrap;gap:10px}.header-actions{justify-content:flex-start}.progress-link{font-size:12px}}
 </style>
 </head>
 <body>
 <div class="shell">
-<header><div class="brand"><span class="logo">🪟</span><div><div class="eyebrow">Інформатика · 7 клас</div><div>ВІКОННИЙ КВЕСТ</div></div></div><span class="pill">12 місій · 12 балів</span></header>
+<header><div class="brand"><span class="logo">🪟</span><div><div class="eyebrow">Інформатика · 7 клас</div><div>ВІКОННИЙ КВЕСТ</div></div></div><div class="header-actions"><span class="pill">12 місій · 12 балів</span><a class="secondary progress-link" href="./progress/">🏅 Мої результати</a></div></header>
 <main>
 <section id="welcome" class="card">
 <span class="hero-icon" aria-hidden="true">🧩</span>
@@ -93,7 +94,7 @@ footer{text-align:center;color:#91a8cf;font-size:12px;padding:22px 0}
 <p class="lead center" id="finishName"></p>
 <div class="stat-grid"><div class="stat"><strong id="finishPoints"></strong><span>Бали з 12</span></div><div class="stat"><strong id="finishPercent"></strong><span>Правильні відповіді</span></div><div class="stat"><strong id="finishTime"></strong><span>Час (хв)</span></div></div>
 <div id="sendStatus" class="hint" role="status"></div>
-<div class="actions"><button class="primary" id="retrySendBtn" type="button">📤 Надіслати результат</button><button class="secondary" id="csvBtn" type="button">⬇ Зберегти CSV</button><button class="secondary" id="copyBtn" type="button">📋 Копіювати підсумок</button><button class="secondary" id="restartBtn" type="button">🔄 Нове проходження</button></div>
+<div class="actions"><a class="secondary progress-link" href="./progress/">🏅 Мої результати</a><button class="primary" id="retrySendBtn" type="button">📤 Надіслати результат</button><button class="secondary" id="csvBtn" type="button">⬇ Зберегти CSV</button><button class="secondary" id="copyBtn" type="button">📋 Копіювати підсумок</button><button class="secondary" id="restartBtn" type="button">🔄 Нове проходження</button></div>
 <p class="small">У браузері результат зберігається локально. Якщо автоматичне надсилання вимкнено, CSV можна передати вчителю. Бал у квесті — навчальний результат, підсумкове оцінювання визначає вчитель.</p>
 </section>
 </main><footer>Віконні проєкти · Python / tkinter · 7 клас · Навчальна симуляція</footer>
