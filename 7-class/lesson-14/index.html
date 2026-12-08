@@ -136,7 +136,7 @@ function teacherPanel(){if(!teacher)return teacherEntry();S.innerHTML='<section>
 function teacherOpen(i,j){if(!teacher)return;a=i;l=j;start()}
 function teacherExit(){if(!teacher)return;state=studentState;studentState=null;teacher=false;showAnswers=false;$('teacherBtn').textContent='Режим учителя';stats();intro()}
 
-const JOURNAL_ENDPOINT='https://script.google.com/macros/s/AKfycbyqF7sg57GSHJsJlPcUEm99XYrzvSU6Iv4BZETW7TpjVDZKRWOPxUFNKguS1nvl9jat0Q/exec';
+const JOURNAL_ENDPOINT='https://script.google.com/macros/s/AKfycbykU8g4VcIi8Z_eH0r9HGYRhyD5p1kvCCm-zQe9tpqCNGydsegqYLsRzU0hJ1R4NYwEBw/exec';
 const JOURNAL_DATES={'7-А':'2026-12-11','7-Б':'2026-12-09','7-В':'2026-12-09'};
 const JOURNAL_QUEUE='devlab14-journal-outbox-v1';
 let journalQueue=[],journalSending=false,journalStatus='';try{journalQueue=JSON.parse(localStorage.getItem(JOURNAL_QUEUE)||'[]');if(!Array.isArray(journalQueue))journalQueue=[]}catch{}
