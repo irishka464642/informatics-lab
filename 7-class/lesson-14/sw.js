@@ -1,4 +1,4 @@
-const CACHE='devlab-lesson14-offline-v13';
+const CACHE='devlab-lesson14-offline-v14';
 const HOME=new URL('./index.html',self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{const cache=await caches.open(CACHE);const response=await fetch(HOME,{cache:'reload'});if(!response.ok)throw Error('DevLab unavailable');await cache.put(HOME,response);await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('devlab-lesson14-offline-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
