@@ -1,5 +1,5 @@
 // After deploying Code.gs, paste the /exec URL here.
-const DRIVE_ENDPOINT="";
+const DRIVE_ENDPOINT="https://script.google.com/macros/s/AKfycbwCqb5PYS-v-25S9qAL6ZXSGrYLUkHKiTNQB1XFTWdotgP1okZGB9ZzzlJFc822TpXq/exec";
 async function sendToTeacher(){
  if(!p||!p.slides.length)return toast("Спочатку створи презентацію");
  if(!DRIVE_ENDPOINT)return toast("Надсилання ще не підключено. Збережи PDF на телефон.");
