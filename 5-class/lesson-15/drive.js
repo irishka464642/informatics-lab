@@ -17,7 +17,7 @@ async function sendToTeacher(){
  status.textContent="Надсилаю на Google Диск…";
  const response=await fetch(DRIVE_ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body});
  const result=await response.json();
- if(!result.ok)throw Error("Диск не підтвердив запис.");
+ if(!result.ok){const reasons={name:"Перевір ПІБ",setup:"Запусти setupFolders у Apps Script",request:"Невідповідність формату запиту",size:"Файли завеликі",project:"Невідповідність даних проєкту",pdf:"Некоректний PDF",drive:"Помилка запису на Диск — перевір журнал виконання Apps Script",upload_failed:"Сервер відхилив запис. Перевір журнал виконання Apps Script"};throw Error(reasons[result.error]||"Диск не підтвердив запис.")}
  status.textContent="✓ Роботу отримано!";p.events.teacherSent=true;persist();renderGuide();
  }catch(e){status.textContent="Не вдалося підтвердити надсилання. Збережи PDF на телефон. "+(e.message||"");}
  finally{b.disabled=false}
