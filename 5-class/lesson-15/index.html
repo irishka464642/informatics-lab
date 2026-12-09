@@ -1,7 +1,23 @@
 <!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SlideLab — урок 15</title><link rel="stylesheet" href="style.css"><script defer src="tasks.js"></script><script defer src="pdf.js"></script><script defer src="script.js"></script></head><body>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SlideLab — урок 15</title><link rel="stylesheet" href="style.css?v=6"><script defer src="tasks.js"></script><script defer src="pdf.js"></script><script defer src="script.js"></script><style>
+#welcome{box-sizing:border-box;width:calc(100% - 24px);max-width:440px;margin:clamp(16px,5vh,48px) auto;padding:clamp(18px,5vw,30px);border:1px solid #dedede;border-radius:14px;background:#fff;box-shadow:0 4px 22px #0000000c;font-family:Arial,system-ui,sans-serif}
+#welcome .welcome-brand{display:flex;align-items:center;gap:10px;color:#9c3820;font-weight:700;font-size:15px;margin:0 0 18px}
+#welcome .brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#b7472a;color:white;font-size:24px}
+#welcome h1{font-size:clamp(23px,6vw,28px);line-height:1.16;margin:0 0 10px;letter-spacing:-.5px}
+#welcome .welcome-intro{font-size:14px;line-height:1.5;color:#555;margin:0 0 22px}
+#welcome #start{display:grid;gap:16px;margin:0 0 10px}
+#welcome #start label{display:block;font-size:14px;font-weight:600;line-height:1.4;margin:0}
+#welcome #start input,#welcome #start select{display:block;box-sizing:border-box;width:100%;min-width:0;height:48px;margin:6px 0 0;padding:10px 12px;border:1px solid #bcbcbc;border-radius:7px;background:#fff;color:#252525;font:400 16px Arial,sans-serif}
+#welcome #start select{appearance:auto;-webkit-appearance:menulist}
+#welcome #start select:invalid{color:#777}
+#welcome #start input:focus,#welcome #start select:focus{outline:2px solid #b7472a;outline-offset:1px}
+#welcome button{box-sizing:border-box;width:100%;min-height:46px;margin:0 0 10px;border-radius:7px;font-size:14px;font-weight:600;white-space:normal}
+#welcome #start button{margin:2px 0 0}
+#welcome .muted{font-size:12px;line-height:1.5;color:#666;margin:8px 0 0}
+@media(max-width:360px){#welcome{width:calc(100% - 16px);padding:16px}}
+</style></head><body>
 <header><strong>▣ SlideLab</strong><span id="who"></span><button id="undo" title="Скасувати">↶</button><button id="save">Зберегти</button><button id="play">▶</button></header>
-<main id="welcome"><h1>Моє хобі — моя презентація</h1><p>Створи 5–7 слайдів. Один слайд — одна думка. Перший — титульний, останній — «Дякую за увагу!».</p><form id="start"><label>Прізвище, ім’я та по батькові<input id="name" required maxlength="100" autocomplete="off"></label><label>Клас<select id="className" required><option value="" disabled selected>Обери свій клас</option><option value="5-А">5-А</option><option value="5-Б">5-Б</option><option value="5-В">5-В</option></select></label><button class="primary">Розпочати</button></form><button id="resume" hidden>Продовжити попередню роботу</button><button data-open>Відкрити збережений проєкт</button><p class="muted">Дані залишаються на цьому пристрої. Не використовуй чужі фото без дозволу.</p></main>
+<main id="welcome"><div class="welcome-brand"><span class="brand-mark" aria-hidden="true">▣</span><span>SlideLab · Урок 15</span></div><h1>Моє хобі — моя презентація</h1><p class="welcome-intro">Створи 5–7 слайдів. Один слайд — одна думка. Перший — титульний, останній — «Дякую за увагу!».</p><form id="start"><label>Прізвище, ім’я та по батькові<input id="name" required maxlength="100" autocomplete="name" placeholder="Введи своє ПІБ"></label><label>Клас<select id="className" required><option value="" disabled selected>Обери свій клас</option><option value="5-А">5-А</option><option value="5-Б">5-Б</option><option value="5-В">5-В</option></select></label><button class="primary">Розпочати</button></form><button id="resume" hidden>Продовжити попередню роботу</button><button data-open>Відкрити збережений проєкт</button><p class="muted">Дані залишаються на цьому пристрої. Не використовуй чужі фото без дозволу.</p></main>
 <main id="editor" hidden>
 <nav id="tabs"><button data-tab="home" class="active">Основне</button><button data-tab="insert">Вставлення</button><button data-tab="design">Конструктор</button><button data-tab="show">Показ</button></nav>
 <div id="ribbon"></div>
